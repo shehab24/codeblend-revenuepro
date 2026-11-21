@@ -60,6 +60,10 @@ model User {
   codepayBrandLogo      String?
   codepayBrandColor     String?  @default("#0f172a")
 
+  // CodePay Webhooks
+  codepayWebhookUrl     String?  // Default webhook URL, used when a checkout doesn't send webhook_url
+  codepayWebhookSecret  String?  // HMAC-SHA256 signing secret (separate from the API secret)
+
   codepayBankAccounts   CodePayBankAccount[]
 
   licenses              License[]
@@ -67,6 +71,7 @@ model User {
   transactions          PaymentTransaction[]
   bkashSmsTransactions  BkashSmsTransaction[]
   codepayPayments       CodePayPayment[]
+  codepayWebhookDeliveries CodePayWebhookDelivery[]
   invoices              Invoice[]
 }
 
@@ -240,14 +245,64 @@ model CodePayPayment {
   customerName  String
   customerEmail String
   redirectUrl   String
-  status        String   @default("pending") // pending, completed, expired
-  method        String?  // bkash, nagad, rocket
+  status        String   @default("pending") // pending, completed, expired, cancelled, failed
+  method        String?  // bkash, nagad, rocket, upay, cellfin, tap, bank
   trxId         String?
   senderNumber  String?
+  webhookUrl    String?   // Per-checkout webhook URL (falls back to User.codepayWebhookUrl)
+  expiresAt     DateTime? // Unpaid checkouts become EXPIRED after this (null = legacy row, createdAt + expiry window)
+  paidAt        DateTime? // When the payment was verified (COMPLETED)
+  paidAmount    Float?    // Amount actually received (from the matched SMS)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  webhookDeliveries CodePayWebhookDelivery[]
+
   @@index([userId, status])
+  @@index([userId, orderId])
+  @@index([status, expiresAt])
+}
+
+// One webhook event (e.g. payment.completed for one payment). The id is the event id sent to the
+// merchant and is reused across retries. `payload` is the exact JSON string that is signed and sent.
+model CodePayWebhookDelivery {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paymentId      String
+  payment        CodePayPayment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  event          String    // payment.completed | payment.failed | payment.cancelled | payment.expired
+  url            String
+  payload        String    @db.Text
+  status         String    @default("pending") // pending, succeeded, failed
+  attempts       Int       @default(0)
+  nextAttemptAt  DateTime? // null once succeeded/failed
+  lastStatusCode Int?
+  lastError      String?
+  deliveredAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  attemptLogs    CodePayWebhookAttempt[]
+
+  @@unique([paymentId, event])
+  @@index([status, nextAttemptAt])
+  @@index([userId, createdAt])
+}
+
+model CodePayWebhookAttempt {
+  id              String   @id @default(cuid())
+  deliveryId      String
+  delivery        CodePayWebhookDelivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  attemptNumber   Int
+  url             String
+  statusCode      Int?
+  responseSnippet String?  @db.Text
+  error           String?
+  durationMs      Int?
+  createdAt       DateTime @default(now())
+
+  @@index([deliveryId])
 }
 
 model Invoice {

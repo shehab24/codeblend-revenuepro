@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import PaymentGatewayClient from "./PaymentGatewayClient";
 import { AccessRestricted } from "@/components/AccessRestricted";
+import { ensureWebhookSecret } from "@/lib/codepay/webhooks";
 
 export const metadata = {
   title: "CodePay - SMS Tracker | CodeBlend",
@@ -78,6 +79,7 @@ export default async function PaymentGatewayPage() {
         codepayBrandName: true,
         codepayBrandLogo: true,
         codepayBrandColor: true,
+        codepayWebhookUrl: true,
       },
     }),
     prisma.setting.findUnique({ where: { key: "CODEPAY_APK_LINKS" } }),
@@ -95,6 +97,20 @@ export default async function PaymentGatewayPage() {
       apkLinks = [];
     }
   }
+
+  // Webhooks: the signing secret is created automatically the first time the merchant opens CodePay
+  const [webhookSecret, webhookDeliveries] = await Promise.all([
+    ensureWebhookSecret(userId),
+    prisma.codePayWebhookDelivery.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: {
+        payment: { select: { orderId: true } },
+        attemptLogs: { orderBy: { createdAt: "desc" }, take: 10 },
+      },
+    }),
+  ]);
 
   // Fetch initial transactions
   const transactions = await prisma.bkashSmsTransaction.findMany({
@@ -162,6 +178,33 @@ export default async function PaymentGatewayPage() {
           brandName: dbUser.codepayBrandName || "",
           brandLogo: dbUser.codepayBrandLogo || "",
           brandColor: dbUser.codepayBrandColor || "#0f172a",
+        }}
+        webhooks={{
+          url: dbUser.codepayWebhookUrl || "",
+          secret: webhookSecret,
+          deliveries: webhookDeliveries.map((d) => ({
+            id: d.id,
+            event: d.event,
+            url: d.url,
+            orderId: d.payment.orderId,
+            paymentId: d.paymentId,
+            status: d.status,
+            attempts: d.attempts,
+            lastStatusCode: d.lastStatusCode,
+            lastError: d.lastError,
+            nextAttemptAt: d.nextAttemptAt ? d.nextAttemptAt.toISOString() : null,
+            createdAt: d.createdAt.toISOString(),
+            attemptLogs: d.attemptLogs.map((a) => ({
+              id: a.id,
+              attemptNumber: a.attemptNumber,
+              url: a.url,
+              statusCode: a.statusCode,
+              responseSnippet: a.responseSnippet,
+              error: a.error,
+              durationMs: a.durationMs,
+              createdAt: a.createdAt.toISOString(),
+            })),
+          })),
         }}
         apkLinks={apkLinks}
         downloadAllowed={dbUser.downloadAllowed}

@@ -5,6 +5,8 @@ import { auth } from "@clerk/nextjs/server";
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { uploadToImageKit } from "@/lib/imagekit";
+import { computeExpiresAt, generateWebhookSecret, getExpiryMinutes, validateWebhookUrl } from "@/lib/codepay/core";
+import { isProductionEnv, resendDelivery } from "@/lib/codepay/webhooks";
 
 export async function saveGatewaySettings(formData: FormData) {
   const { userId } = await auth();
@@ -220,6 +222,7 @@ export async function createSandboxPayment(formData: FormData, baseUrl: string) 
       customerEmail: "sandbox@codeblend.co",
       redirectUrl: `${baseUrl}/dashboard/user/payment-gateway?sandbox_status=success`,
       status: "pending",
+      expiresAt: computeExpiresAt(new Date(), getExpiryMinutes()),
     },
   });
 
@@ -296,4 +299,59 @@ export async function toggleBankAccountActive(accountId: string, active: boolean
 
   revalidatePath("/dashboard/user/payment-gateway");
   return { success: true };
+}
+
+// ─── Webhooks ────────────────────────────────────────────────────────────────
+
+/** Saves (or clears, when empty) the merchant's default webhook URL. */
+export async function saveWebhookSettings(webhookUrl: string) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  const trimmed = (webhookUrl || "").trim();
+  let value: string | null = null;
+  if (trimmed) {
+    const check = validateWebhookUrl(trimmed, { production: isProductionEnv() });
+    if (!check.ok) return { success: false, message: check.reason.replace("webhook_url", "Webhook URL") };
+    value = check.url.toString();
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { codepayWebhookSecret: true } });
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      codepayWebhookUrl: value,
+      ...(user?.codepayWebhookSecret ? {} : { codepayWebhookSecret: generateWebhookSecret() }),
+    },
+  });
+
+  revalidatePath("/dashboard/user/payment-gateway");
+  return { success: true, webhookUrl: value };
+}
+
+/** Issues a new webhook signing secret. The old one stops working immediately. */
+export async function regenerateWebhookSecret() {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  const secret = generateWebhookSecret();
+  await prisma.user.update({ where: { id: userId }, data: { codepayWebhookSecret: secret } });
+
+  revalidatePath("/dashboard/user/payment-gateway");
+  return { success: true, secret };
+}
+
+/** Dashboard "Resend": one immediate attempt with the same event id and body. */
+export async function resendWebhookDelivery(deliveryId: string) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  const delivery = await resendDelivery(deliveryId, userId);
+  revalidatePath("/dashboard/user/payment-gateway");
+  return {
+    success: delivery?.status === "succeeded",
+    status: delivery?.status,
+    lastStatusCode: delivery?.lastStatusCode ?? null,
+    lastError: delivery?.lastError ?? null,
+  };
 }

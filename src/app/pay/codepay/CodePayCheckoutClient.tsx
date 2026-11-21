@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { verifyCodePayPayment } from "./actions";
+import { verifyCodePayPayment, submitBankTransfer, cancelCodePayPayment } from "./actions";
 
 interface CodePayCheckoutClientProps {
   payment: {
@@ -188,11 +188,15 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
       if (activeTab === "bank") {
         setLoadingMessage("Notifying merchant of bank transfer...");
         await updateMessage("Submitting bank details to checkout log...", 1000);
-        await updateMessage("Bypassing manual sync checker for Sandbox environment...", 1000);
+        await updateMessage("Recording your transfer details...", 1000);
         
-        const res = await verifyCodePayPayment(payment.id, "SANDBOX123", "bank", customerAccount);
+        const res = await submitBankTransfer(payment.id, customerAccount);
         if (res.success && res.redirectUrl) {
-          setSuccessMessage("Bank Transfer record saved! Redirecting...");
+          setSuccessMessage(
+            "pending" in res && res.pending
+              ? "Bank transfer submitted! The merchant will confirm it after checking their account. Redirecting..."
+              : "Bank Transfer record saved! Redirecting..."
+          );
           setTimeout(() => { window.location.href = res.redirectUrl!; }, 1500);
         } else {
           setErrorMessage(res.message || "Failed to submit bank transfer record.");
@@ -245,7 +249,13 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    // Record the cancellation (fires payment.cancelled) before leaving; never block navigation on it
+    try {
+      await cancelCodePayPayment(payment.id);
+    } catch {
+      /* ignore */
+    }
     try {
       if (payment.redirectUrl) {
         const targetUrl = payment.redirectUrl.startsWith("http")

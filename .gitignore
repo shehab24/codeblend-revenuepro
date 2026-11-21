@@ -51,3 +51,5 @@ test-local-login.js
 # project plan file
 FEATURES.md
 .antigravityrules
+# compiled unit tests
+/.test-dist

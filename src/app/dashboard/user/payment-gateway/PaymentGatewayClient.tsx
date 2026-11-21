@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import WebhooksPanel, { type WebhookSettingsData } from "./WebhooksPanel";
 import { saveGatewaySettings, saveBrandingSettings, generateGatewayKeys, simulateSandboxSms, createSandboxPayment, addBankAccount, deleteBankAccount, toggleBankAccountActive, saveBkashMerchantSettings } from "./actions";
 
 interface BkashSmsTx {
@@ -64,6 +65,7 @@ interface PaymentGatewayClientProps {
     isLatest: boolean;
   }[];
   downloadAllowed?: boolean;
+  webhooks: WebhookSettingsData;
 }
 
 type TabType = "transactions" | "settings" | "api" | "app";
@@ -74,6 +76,7 @@ export default function PaymentGatewayClient({
   gatewaySettings,
   apkLinks = [],
   downloadAllowed = true,
+  webhooks,
 }: PaymentGatewayClientProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -1808,7 +1811,7 @@ if (data.payment_url) {
                 {[
                   { t: "Customer pays", d: "They pay to your wallet and submit the TrxID (or their number) on the hosted checkout." },
                   { t: "SMS is matched", d: "CodePay matches it against payment SMS synced from your phone by the Android app." },
-                  { t: "Redirect back", d: "The customer returns to your redirect_url with ?payment_id=…&status=completed&order_id=…" },
+                  { t: "Confirm on your server", d: "The customer returns to your redirect_url with ?payment_id=…&status=COMPLETED. Confirm with the status endpoint or a signed webhook before fulfilling the order." },
                 ].map((s, i) => (
                   <li key={s.t} className="relative rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4">
                     <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white text-sm font-extrabold flex items-center justify-center shadow-sm shadow-emerald-200">{i + 1}</span>
@@ -1818,6 +1821,10 @@ if (data.payment_url) {
                 ))}
               </ol>
             </Card>
+          </div>
+
+          <div className="xl:col-span-3">
+            <WebhooksPanel data={webhooks} />
           </div>
         </div>
         );

@@ -1,52 +1,21 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { computeExpiresAt, getExpiryMinutes, validateWebhookUrl } from "@/lib/codepay/core";
+import { authenticateMerchant } from "@/lib/codepay/merchant";
+import { isProductionEnv } from "@/lib/codepay/webhooks";
 
 export async function POST(request: Request) {
   try {
-    const apiKey = request.headers.get("x-codepay-api-key");
-    const apiSecret = request.headers.get("x-codepay-api-secret");
-
-    if (!apiKey || !apiSecret) {
-      return NextResponse.json(
-        { success: false, message: "Missing X-CodePay-API-Key or X-CodePay-API-Secret headers." },
-        { status: 401 }
-      );
+    // Authenticate merchant (401 bad/missing credentials, 403 disabled/suspended)
+    const auth = await authenticateMerchant(prisma, request.headers);
+    if (!auth.ok) {
+      return NextResponse.json(auth.body, { status: auth.status });
     }
-
-    // Authenticate user gateway
-    const user = await prisma.user.findFirst({
-      where: {
-        codepayApiKey: apiKey,
-        codepayApiSecret: apiSecret,
-      },
-    });
-
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "Invalid API credentials." },
-        { status: 401 }
-      );
-    }
-
-    // Check if the user is allowed to use CodePay Tracker
-    if (!user.bkashTrackerAllowed) {
-      return NextResponse.json(
-        { success: false, message: "Access restricted: CodePay tracker is disabled on your account. Contact support." },
-        { status: 403 }
-      );
-    }
-
-    // Check if gateway is suspended/blocked by admin
-    if (!user.codepayActive) {
-      return NextResponse.json(
-        { success: false, message: "Gateway suspended: Your CodePay gateway has been blocked by the administrator due to policy violations." },
-        { status: 403 }
-      );
-    }
+    const user = auth.user;
 
     // Parse payload
     const body = await request.json();
-    const { amount, order_id, customer_name, customer_email, redirect_url } = body;
+    const { amount, order_id, customer_name, customer_email, redirect_url, webhook_url } = body;
 
     if (!amount || typeof amount !== "number" || amount <= 0) {
       return NextResponse.json(
@@ -69,7 +38,21 @@ export async function POST(request: Request) {
       );
     }
 
+    // Optional per-checkout webhook (https, public host in production)
+    let webhookUrl: string | null = null;
+    if (webhook_url !== undefined && webhook_url !== null && webhook_url !== "") {
+      const check = validateWebhookUrl(webhook_url, { production: isProductionEnv() });
+      if (!check.ok) {
+        return NextResponse.json(
+          { success: false, message: `Invalid webhook_url: ${check.reason}` },
+          { status: 400 }
+        );
+      }
+      webhookUrl = check.url.toString();
+    }
+
     // Create payment session
+    const now = new Date();
     const payment = await prisma.codePayPayment.create({
       data: {
         userId: user.id,
@@ -79,6 +62,9 @@ export async function POST(request: Request) {
         customerEmail: customer_email || "",
         redirectUrl: redirect_url,
         status: "pending",
+        webhookUrl,
+        createdAt: now,
+        expiresAt: computeExpiresAt(now, getExpiryMinutes()),
       },
     });
 

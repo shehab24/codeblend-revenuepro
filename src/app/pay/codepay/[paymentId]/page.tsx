@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import CodePayCheckoutClient from "../CodePayCheckoutClient";
+import { buildRedirectUrl, getExpiryMinutes, mapStatus } from "@/lib/codepay/core";
+import { expireIfDue } from "@/lib/codepay/webhooks";
 
 interface PageProps {
   params: Promise<{
@@ -84,6 +86,31 @@ export default async function CodePayCheckoutPage({ params }: PageProps) {
           <p className="text-xs text-slate-400 font-semibold leading-relaxed">
             This merchant&apos;s payment gateway account has been suspended by the administrator.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Finished checkouts (expired / cancelled / already paid) can't be paid again
+  const current = await expireIfDue(payment);
+  const publicStatus = mapStatus(current, new Date(), getExpiryMinutes());
+  if (publicStatus !== "PENDING") {
+    const copy = {
+      COMPLETED: { title: "Payment already completed", text: "This payment has already been verified." },
+      EXPIRED: { title: "Checkout expired", text: "This checkout was not paid in time. If you already paid, contact the merchant with your Transaction ID." },
+      CANCELLED: { title: "Checkout cancelled", text: "This checkout was cancelled. Start a new payment from the merchant's website." },
+      FAILED: { title: "Payment failed", text: "This payment could not be completed. Start a new payment from the merchant's website." },
+    }[publicStatus];
+    const back = buildRedirectUrl(payment.redirectUrl, { paymentId: payment.id, status: publicStatus, orderId: payment.orderId });
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-lg space-y-4">
+          <h2 className="text-xl font-black text-slate-800 tracking-tight">{copy.title}</h2>
+          <p className="text-sm text-slate-500 leading-relaxed">{copy.text}</p>
+          <p className="text-xs text-slate-400">Order {payment.orderId}</p>
+          <a href={back} className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">
+            Return to merchant
+          </a>
         </div>
       </div>
     );
