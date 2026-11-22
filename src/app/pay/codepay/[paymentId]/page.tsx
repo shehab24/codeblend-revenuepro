@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import CodePayCheckoutClient from "../CodePayCheckoutClient";
-import { buildRedirectUrl, getExpiryMinutes, mapStatus } from "@/lib/codepay/core";
+import { buildRedirectUrl, computeExpiresAt, getExpiryMinutes, mapStatus } from "@/lib/codepay/core";
 import { expireIfDue } from "@/lib/codepay/webhooks";
 
 interface PageProps {
@@ -30,6 +30,7 @@ export default async function CodePayCheckoutPage({ params }: PageProps) {
         select: {
           name: true,
           email: true,
+          phone: true,
           codepayBkash: true,
           codepayNagad: true,
           codepayRocket: true,
@@ -94,12 +95,17 @@ export default async function CodePayCheckoutPage({ params }: PageProps) {
   // Finished checkouts (expired / cancelled / already paid) can't be paid again
   const current = await expireIfDue(payment);
   const publicStatus = mapStatus(current, new Date(), getExpiryMinutes());
-  if (publicStatus !== "PENDING") {
-    const copy = {
+  // Customer already submitted payment details for manual verification: show the waiting screen
+  const submittedForReview = publicStatus === "PENDING" && !!current.method;
+  if (publicStatus !== "PENDING" || submittedForReview) {
+    const copy = submittedForReview
+      ? { title: "Payment submitted for verification", text: "The merchant will confirm your payment after checking their account. You don't need to pay again." }
+      : {
       COMPLETED: { title: "Payment already completed", text: "This payment has already been verified." },
       EXPIRED: { title: "Checkout expired", text: "This checkout was not paid in time. If you already paid, contact the merchant with your Transaction ID." },
       CANCELLED: { title: "Checkout cancelled", text: "This checkout was cancelled. Start a new payment from the merchant's website." },
       FAILED: { title: "Payment failed", text: "This payment could not be completed. Start a new payment from the merchant's website." },
+      PENDING: { title: "", text: "" },
     }[publicStatus];
     const back = buildRedirectUrl(payment.redirectUrl, { paymentId: payment.id, status: publicStatus, orderId: payment.orderId });
     return (
@@ -126,9 +132,11 @@ export default async function CodePayCheckoutPage({ params }: PageProps) {
         customerEmail: payment.customerEmail,
         status: payment.status,
         redirectUrl: payment.redirectUrl,
+        expiresAt: (payment.expiresAt ?? computeExpiresAt(payment.createdAt, getExpiryMinutes())).toISOString(),
       }}
       merchant={{
         name: payment.user.name || payment.user.email.split("@")[0],
+        supportPhone: payment.user.phone || "",
         bkash: payment.user.codepayBkash,
         nagad: payment.user.codepayNagad,
         rocket: payment.user.codepayRocket,

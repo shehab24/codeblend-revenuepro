@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { verifyCodePayPayment, submitBankTransfer, cancelCodePayPayment } from "./actions";
+import { verifyCodePayPayment, submitBankTransfer, cancelCodePayPayment, submitForManualReview } from "./actions";
 
 interface CodePayCheckoutClientProps {
   payment: {
@@ -12,9 +12,11 @@ interface CodePayCheckoutClientProps {
     customerEmail: string;
     status: string;
     redirectUrl: string;
+    expiresAt: string; // ISO — checkout expiry
   };
   merchant: {
     name: string;
+    supportPhone: string;
     bkash: string | null;
     nagad: string | null;
     rocket: string | null;
@@ -54,6 +56,22 @@ const METHOD_CONFIG: Record<string, { label: string; logo: string } & BrandTheme
   cellfin: { label: "CellFin", logo: "/logos/cellfin.png", from: "#1fa463", to: "#0b6b3a", ink: "#ffffff", accent: "#138a4e", soft: "rgba(31,164,99,0.10)" },
   tap:     { label: "Tap",     logo: "/logos/tap.png",     from: "#2f6fd6", to: "#0f3f8c", ink: "#ffffff", accent: "#1f5bbf", soft: "rgba(47,111,214,0.10)" },
 };
+
+// After a TrxID / number doesn't match, keep re-checking automatically (the SMS may still be syncing)
+const AUTO_CHECK_SECONDS = 180;
+const AUTO_CHECK_INTERVAL_MS = 10_000;
+
+function formatClock(totalSeconds: number) {
+  const s = Math.max(0, Math.ceil(totalSeconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** wa.me link for a Bangladeshi number (01XXXXXXXXX → 8801XXXXXXXXX). */
+function whatsappLink(phone: string, text: string) {
+  const digits = phone.replace(/\D/g, "");
+  const intl = digits.startsWith("880") ? digits : digits.startsWith("0") ? `88${digits}` : digits;
+  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
+}
 
 const BANK_THEME: BrandTheme = { from: "#1e3a8a", to: "#0b1a3d", ink: "#ffffff", accent: "#1e40af", soft: "rgba(30,64,175,0.10)" };
 
@@ -127,6 +145,24 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
 
   const hiddenInputRef = useRef<HTMLInputElement>(null);
 
+  // ── Verification timer state ──
+  const [now, setNow] = useState(() => Date.now());
+  const [autoCheckUntil, setAutoCheckUntil] = useState<number | null>(null);
+  const [autoCheckWithTrx, setAutoCheckWithTrx] = useState(true);
+  const [showManualOptions, setShowManualOptions] = useState(false);
+  const [manualBusy, setManualBusy] = useState(false);
+  const autoCheckRunning = useRef(false);
+
+  const expiresAtMs = useMemo(() => new Date(payment.expiresAt).getTime(), [payment.expiresAt]);
+  const secondsToExpiry = (expiresAtMs - now) / 1000;
+  const checkoutExpired = secondsToExpiry <= 0;
+  const isAutoChecking = autoCheckUntil !== null;
+
+  const resetVerificationTimer = () => {
+    setAutoCheckUntil(null);
+    setShowManualOptions(false);
+  };
+
   const displayName = merchant.brandName || merchant.name || "Merchant Gateway";
   const accentColor = merchant.brandColor || "#0f172a";
 
@@ -165,6 +201,38 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
     navigator.clipboard?.writeText(text);
     setCopiedField(field);
     setTimeout(() => setCopiedField(null), 2000);
+  };
+
+  /** No match yet: re-check every 10s for AUTO_CHECK_SECONDS, then offer manual verification. */
+  const startAutoCheck = (withTrx: boolean) => {
+    setErrorMessage(null);
+    setShowManualOptions(false);
+    setAutoCheckWithTrx(withTrx);
+    setAutoCheckUntil((prev) => prev ?? Date.now() + AUTO_CHECK_SECONDS * 1000);
+  };
+
+  const handleSubmitManual = async () => {
+    if (!selectedMethod) return;
+    setManualBusy(true);
+    setErrorMessage(null);
+    try {
+      const res = await submitForManualReview(payment.id, selectedMethod, autoCheckWithTrx ? trxId : null, customerPhone);
+      if (res.success && res.redirectUrl) {
+        setShowManualOptions(false);
+        setSuccessMessage(
+          res.pending
+            ? "Submitted! The merchant will confirm your payment after checking their account. Redirecting..."
+            : "Payment verified successfully! Redirecting..."
+        );
+        setTimeout(() => { window.location.href = res.redirectUrl!; }, res.pending ? 3000 : 1500);
+      } else {
+        setErrorMessage(res.message || "Could not submit your payment. Please contact the merchant.");
+      }
+    } catch (err: any) {
+      setErrorMessage(err?.message || "Could not submit your payment. Please contact the merchant.");
+    } finally {
+      setManualBusy(false);
+    }
   };
 
   const handleVerify = async (useTrxId: boolean) => {
@@ -221,6 +289,8 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
         if (res.success && res.redirectUrl) {
           setSuccessMessage("Payment verified successfully! Redirecting...");
           setTimeout(() => { window.location.href = res.redirectUrl!; }, 1500);
+        } else if (res.code === "NO_MATCH") {
+          startAutoCheck(true);
         } else {
           setErrorMessage(res.message || "Invalid Transaction ID. Please try again.");
         }
@@ -237,6 +307,8 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
         if (res.success && res.redirectUrl) {
           setSuccessMessage("Payment matched successfully! Redirecting...");
           setTimeout(() => { window.location.href = res.redirectUrl!; }, 1500);
+        } else if (res.code === "NO_MATCH") {
+          startAutoCheck(false);
         } else {
           setErrorMessage(res.message || "No matching transaction found. Please ensure you sent the exact amount and try again.");
         }
@@ -281,6 +353,7 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
   };
 
   const handleBackToGrid = () => {
+    resetVerificationTimer();
     setStep(1);
     setSelectedMethod(null);
     setSelectedBank(null);
@@ -291,6 +364,47 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
     setErrorMessage(null);
     setSuccessMessage(null);
   };
+
+  // 1-second clock for the countdowns (only while the customer is on the pay & verify step)
+  useEffect(() => {
+    if (step !== 3) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [step]);
+
+  // Auto re-check while the timer runs; when it ends, offer manual verification
+  useEffect(() => {
+    if (autoCheckUntil === null || !selectedMethod) return;
+
+    const check = async () => {
+      if (autoCheckRunning.current) return;
+      if (Date.now() >= autoCheckUntil) {
+        setAutoCheckUntil(null);
+        setShowManualOptions(true);
+        return;
+      }
+      autoCheckRunning.current = true;
+      try {
+        const res = await verifyCodePayPayment(payment.id, autoCheckWithTrx ? trxId : null, selectedMethod, customerPhone);
+        if (res.success && res.redirectUrl) {
+          setAutoCheckUntil(null);
+          setSuccessMessage("Payment verified successfully! Redirecting...");
+          setTimeout(() => { window.location.href = res.redirectUrl!; }, 1500);
+        } else if (res.code !== "NO_MATCH") {
+          setAutoCheckUntil(null);
+          setErrorMessage(res.message || "Verification stopped.");
+        }
+      } catch {
+        /* network blip: try again on the next tick */
+      } finally {
+        autoCheckRunning.current = false;
+      }
+    };
+
+    const interval = setInterval(check, AUTO_CHECK_INTERVAL_MS);
+    const endTimer = setTimeout(check, Math.max(0, autoCheckUntil - Date.now()) + 50);
+    return () => { clearInterval(interval); clearTimeout(endTimer); };
+  }, [autoCheckUntil, autoCheckWithTrx, trxId, customerPhone, selectedMethod, payment.id]);
 
   // Enforce focus on hidden field for Nagad layout
   useEffect(() => {
@@ -503,14 +617,16 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
               </>
             ) : (
               <>
-                <BackIconButton disabled={isLoading} onClick={() => { setStep(2); setErrorMessage(null); setTrxId(""); }} />
+                <BackIconButton disabled={isLoading || manualBusy} onClick={() => { setStep(2); setErrorMessage(null); setTrxId(""); resetVerificationTimer(); }} />
                 <PrimaryButton
                   theme={activeMethodConfig}
-                  disabled={isLoading || (isWithTrxMode && !trxId)}
+                  disabled={isLoading || isAutoChecking || manualBusy || checkoutExpired || (isWithTrxMode && !trxId)}
                   onClick={() => handleVerify(isWithTrxMode)}
                 >
-                  {isLoading ? <Spinner /> : <ShieldIcon />}
-                  <span>{isLoading ? "Verifying..." : isWithTrxMode ? "Verify Payment" : "I've Paid — Verify"}</span>
+                  {isLoading || isAutoChecking ? <Spinner /> : <ShieldIcon />}
+                  <span>
+                    {isLoading ? "Verifying..." : isAutoChecking ? "Checking..." : isWithTrxMode ? "Verify Payment" : "I've Paid — Verify"}
+                  </span>
                 </PrimaryButton>
               </>
             )
@@ -660,7 +776,7 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
                     disabled={isLoading}
                     placeholder="e.g. 8N34KJL98S"
                     value={trxId}
-                    onChange={(e) => { setTrxId(e.target.value.toUpperCase().trim()); setErrorMessage(null); }}
+                    onChange={(e) => { setTrxId(e.target.value.toUpperCase().trim()); setErrorMessage(null); resetVerificationTimer(); }}
                     onKeyDown={(e) => { if (e.key === "Enter") handleVerify(true); }}
                     className="text-sm uppercase tracking-[0.2em] placeholder:normal-case placeholder:tracking-normal"
                   />
@@ -691,6 +807,106 @@ export default function CodePayCheckoutClient({ payment, merchant }: CodePayChec
 
               {errorMessage && <CheckoutAlert tone="error" message={errorMessage} />}
               {successMessage && <CheckoutAlert tone="success" message={successMessage} />}
+
+              {!successMessage && isAutoChecking && (
+                <div role="status" className="rounded-2xl border p-4 space-y-2" style={{ borderColor: activeMethodConfig.from + "40", background: activeMethodConfig.soft }}>
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                    <span style={{ color: activeMethodConfig.accent }}><Spinner /></span>
+                    Waiting for your payment to reach the merchant…
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-slate-600">
+                    We couldn&apos;t find it yet. That&apos;s normal: the merchant&apos;s phone can take a minute or two to sync.
+                    We&apos;re checking again automatically. Keep this page open.
+                  </p>
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                    <span>Checking every 10 seconds</span>
+                    <span className="font-mono text-sm font-bold" style={{ color: activeMethodConfig.accent }}>
+                      {formatClock(((autoCheckUntil ?? now) - now) / 1000)}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white/70 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-[width] duration-1000 ease-linear"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, (((autoCheckUntil ?? now) - now) / (AUTO_CHECK_SECONDS * 1000)) * 100))}%`,
+                        background: brandGradient(activeMethodConfig),
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {!successMessage && showManualOptions && !checkoutExpired && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-3">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">We still couldn&apos;t verify your payment automatically</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                      If you&apos;re sure you sent ৳{payment.amount.toFixed(2)}, submit it for manual verification. The merchant will
+                      check their account and confirm it, and it also confirms automatically as soon as the SMS arrives.
+                      Don&apos;t pay again.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSubmitManual}
+                      disabled={manualBusy}
+                      className="flex-1 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                      style={{ background: brandGradient(activeMethodConfig), color: activeMethodConfig.ink }}
+                    >
+                      {manualBusy ? "Submitting..." : "Submit for manual verification"}
+                    </button>
+                    {merchant.supportPhone && (
+                      <a
+                        href={whatsappLink(
+                          merchant.supportPhone,
+                          `Hi, I paid ৳${payment.amount.toFixed(2)} for order ${payment.orderId} via ${activeMethodConfig.label}${trxId ? ` (TrxID ${trxId})` : ""} from ${customerPhone}, but it isn't verified yet.`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white text-center text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                      >
+                        Contact merchant
+                      </a>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setShowManualOptions(false); handleVerify(autoCheckWithTrx); }}
+                    className="w-full text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline underline-offset-2 cursor-pointer"
+                  >
+                    Try checking again
+                  </button>
+                </div>
+              )}
+
+              {!successMessage && checkoutExpired && (
+                <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-4 space-y-2">
+                  <p className="text-xs font-bold text-red-700">This checkout has expired</p>
+                  <p className="text-[11px] leading-relaxed text-red-700/80">
+                    If you already paid, don&apos;t pay again. Contact the merchant with your Transaction ID.
+                  </p>
+                  {merchant.supportPhone && (
+                    <a
+                      href={whatsappLink(
+                        merchant.supportPhone,
+                        `Hi, my checkout for order ${payment.orderId} (৳${payment.amount.toFixed(2)}) expired.${trxId ? ` My TrxID is ${trxId}.` : ""}`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full py-2.5 rounded-xl border border-red-200 bg-white text-center text-xs font-bold text-red-700 hover:bg-red-50 transition"
+                    >
+                      Contact merchant
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {!successMessage && !checkoutExpired && (
+                <p className="text-center text-[11px] font-semibold text-slate-400">
+                  Checkout expires in <span className="font-mono text-slate-600">{formatClock(secondsToExpiry)}</span>
+                </p>
+              )}
 
               {isLoading && loadingMessage && (
                 <p className="text-[11px] font-semibold text-center text-slate-500 animate-pulse">{loadingMessage}</p>

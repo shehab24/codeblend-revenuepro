@@ -47,6 +47,11 @@ describe("status mapping", () => {
   test("submitted bank transfer stays PENDING and never auto-expires", () => {
     assert.equal(mapStatus({ ...base, method: "bank" }, at("2026-11-25T00:00:00Z"), 30), "PENDING");
   });
+  test("TrxID submitted for manual verification stays PENDING and never auto-expires", () => {
+    const submitted = { ...base, method: "bkash", trxId: "DKL5RNF4AB", senderNumber: "01731258345" };
+    assert.equal(mapStatus(submitted, at("2026-11-25T00:00:00Z"), 30), "PENDING");
+    assert.equal(toPublicPayment(submitted, at("2026-11-25T00:00:00Z"), 30).paid_amount, null);
+  });
   test("final states map 1:1", () => {
     assert.equal(mapStatus({ ...base, status: "completed" }, at("2026-12-01T00:00:00Z"), 30), "COMPLETED");
     assert.equal(mapStatus({ ...base, status: "failed" }, created, 30), "FAILED");

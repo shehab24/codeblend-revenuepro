@@ -84,11 +84,11 @@ When an `order_id` has several checkouts, the `COMPLETED` one is returned. If no
 
 | Status | Meaning |
 |---|---|
-| `PENDING` | Not paid yet, **or** the customer submitted a payment that hasn't been verified. This includes bank transfers waiting for you to confirm them. |
+| `PENDING` | Not paid yet, **or** the customer submitted a payment that hasn't been verified. This includes bank transfers and TrxIDs submitted for manual verification, which wait for the SMS to sync or for you to approve them in the dashboard. |
 | `COMPLETED` | The money is verified as received: the TrxID matched a payment SMS synced from your phone. **Only fulfil orders on this status.** |
 | `CANCELLED` | The customer pressed Cancel on the checkout page. |
 | `EXPIRED` | Not paid within the expiry window. |
-| `FAILED` | Reserved. Nothing produces it today, but handle it as "not paid". |
+| `FAILED` | You rejected a manually submitted payment in the dashboard. Handle it as "not paid". |
 
 ---
 

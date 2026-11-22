@@ -43,11 +43,12 @@ export interface PaymentLike {
 }
 
 /**
- * A customer-submitted bank transfer can't be verified automatically. It stays PENDING
- * (awaiting the merchant) and is never auto-expired.
+ * The customer submitted payment details that couldn't be matched automatically yet (a bank transfer,
+ * or a TrxID / number submitted for manual verification). `method` is only set on a pending checkout
+ * by such a submission. It stays PENDING until the SMS syncs or the merchant decides, and never auto-expires.
  */
 export function isAwaitingManualReview(p: Pick<PaymentLike, "status" | "method">): boolean {
-  return p.status === "pending" && p.method === "bank";
+  return p.status === "pending" && !!p.method;
 }
 
 /** True when a still-pending checkout has passed its expiry time. */

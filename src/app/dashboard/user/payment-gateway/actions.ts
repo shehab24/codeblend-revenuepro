@@ -6,7 +6,7 @@ import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { uploadToImageKit } from "@/lib/imagekit";
 import { computeExpiresAt, generateWebhookSecret, getExpiryMinutes, validateWebhookUrl } from "@/lib/codepay/core";
-import { isProductionEnv, resendDelivery } from "@/lib/codepay/webhooks";
+import { isProductionEnv, resendDelivery, transitionPayment } from "@/lib/codepay/webhooks";
 
 export async function saveGatewaySettings(formData: FormData) {
   const { userId } = await auth();
@@ -354,4 +354,43 @@ export async function resendWebhookDelivery(deliveryId: string) {
     lastStatusCode: delivery?.lastStatusCode ?? null,
     lastError: delivery?.lastError ?? null,
   };
+}
+
+// ─── Manual verification ─────────────────────────────────────────────────────
+
+async function getOwnSubmittedPayment(paymentId: string) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+  const payment = await prisma.codePayPayment.findFirst({
+    where: { id: paymentId, userId, status: "pending", method: { not: null } },
+  });
+  if (!payment) throw new Error("This payment is no longer waiting for review.");
+  return payment;
+}
+
+/**
+ * Merchant checked their wallet/bank and confirms the money arrived: the checkout becomes COMPLETED
+ * (payment.completed webhook). If the matching SMS is in CodePay, it is marked used so it can't pay twice.
+ */
+export async function approveManualPayment(paymentId: string) {
+  const payment = await getOwnSubmittedPayment(paymentId);
+
+  if (payment.trxId) {
+    await prisma.bkashSmsTransaction.updateMany({
+      where: { userId: payment.userId, trxId: payment.trxId, status: "unused" },
+      data: { status: "used", orderId: payment.orderId },
+    });
+  }
+
+  const updated = await transitionPayment(paymentId, "completed", { paidAmount: payment.amount });
+  revalidatePath("/dashboard/user/payment-gateway");
+  return { success: !!updated };
+}
+
+/** Merchant could not find the money: the checkout becomes FAILED (payment.failed webhook). */
+export async function rejectManualPayment(paymentId: string) {
+  await getOwnSubmittedPayment(paymentId);
+  const updated = await transitionPayment(paymentId, "failed");
+  revalidatePath("/dashboard/user/payment-gateway");
+  return { success: !!updated };
 }

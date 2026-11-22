@@ -240,7 +240,7 @@ export async function resendDelivery(deliveryId: string, userId: string) {
 /** Cron: expire unpaid checkouts whose expiresAt has passed (legacy rows without expiresAt are expired lazily). */
 export async function expireDuePayments(limit = 100) {
   const due = await prisma.codePayPayment.findMany({
-    where: { status: "pending", expiresAt: { lte: new Date() }, NOT: { method: "bank" } },
+    where: { status: "pending", expiresAt: { lte: new Date() }, method: null },
     select: { id: true },
     take: limit,
   });

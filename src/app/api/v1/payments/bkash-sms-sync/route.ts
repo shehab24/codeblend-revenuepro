@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import jwt from "jsonwebtoken";
+import { autoCompleteSubmittedCheckouts } from "@/lib/codepay/verification";
 
 const JWT_SECRET = process.env.JWT_SECRET || process.env.CLERK_SECRET_KEY || "codeblend_revenuepro_fallback_secret_123456";
 
@@ -123,7 +124,7 @@ export async function POST(request: Request) {
 
         if (!existing) {
           console.log(`[SMS Sync] Creating new transaction record for TrxID: ${parsed.trxId}`);
-          await prisma.bkashSmsTransaction.create({
+          const savedSms = await prisma.bkashSmsTransaction.create({
             data: {
               userId: decoded.userId,
               trxId: parsed.trxId,
@@ -136,6 +137,13 @@ export async function POST(request: Request) {
             },
           });
           savedCount++;
+
+          // A customer may already have submitted this TrxID for manual verification (SMS synced late)
+          try {
+            await autoCompleteSubmittedCheckouts(savedSms);
+          } catch (autoErr) {
+            console.error(`[SMS Sync] Auto-verify of submitted checkouts failed for ${parsed.trxId}:`, autoErr);
+          }
           processedList.push({
             trxId: parsed.trxId,
             sender: parsed.sender,

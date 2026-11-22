@@ -99,7 +99,7 @@ export default async function PaymentGatewayPage() {
   }
 
   // Webhooks: the signing secret is created automatically the first time the merchant opens CodePay
-  const [webhookSecret, webhookDeliveries] = await Promise.all([
+  const [webhookSecret, webhookDeliveries, manualReviews] = await Promise.all([
     ensureWebhookSecret(userId),
     prisma.codePayWebhookDelivery.findMany({
       where: { userId },
@@ -109,6 +109,12 @@ export default async function PaymentGatewayPage() {
         payment: { select: { orderId: true } },
         attemptLogs: { orderBy: { createdAt: "desc" }, take: 10 },
       },
+    }),
+    // Checkouts the customer submitted for manual verification (TrxID / number not matched yet, or bank transfer)
+    prisma.codePayPayment.findMany({
+      where: { userId, status: "pending", method: { not: null } },
+      orderBy: { updatedAt: "desc" },
+      take: 50,
     }),
   ]);
 
@@ -179,6 +185,17 @@ export default async function PaymentGatewayPage() {
           brandLogo: dbUser.codepayBrandLogo || "",
           brandColor: dbUser.codepayBrandColor || "#0f172a",
         }}
+        manualReviews={manualReviews.map((p) => ({
+          id: p.id,
+          orderId: p.orderId,
+          amount: p.amount,
+          method: p.method || "",
+          trxId: p.trxId,
+          senderNumber: p.senderNumber,
+          customerName: p.customerName,
+          createdAt: p.createdAt.toISOString(),
+          submittedAt: p.updatedAt.toISOString(),
+        }))}
         webhooks={{
           url: dbUser.codepayWebhookUrl || "",
           secret: webhookSecret,

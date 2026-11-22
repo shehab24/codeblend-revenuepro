@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import WebhooksPanel, { type WebhookSettingsData } from "./WebhooksPanel";
+import ManualReviewPanel, { type ManualReviewItem } from "./ManualReviewPanel";
 import { saveGatewaySettings, saveBrandingSettings, generateGatewayKeys, simulateSandboxSms, createSandboxPayment, addBankAccount, deleteBankAccount, toggleBankAccountActive, saveBkashMerchantSettings } from "./actions";
 
 interface BkashSmsTx {
@@ -66,6 +67,7 @@ interface PaymentGatewayClientProps {
   }[];
   downloadAllowed?: boolean;
   webhooks: WebhookSettingsData;
+  manualReviews: ManualReviewItem[];
 }
 
 type TabType = "transactions" | "settings" | "api" | "app";
@@ -77,6 +79,7 @@ export default function PaymentGatewayClient({
   apkLinks = [],
   downloadAllowed = true,
   webhooks,
+  manualReviews,
 }: PaymentGatewayClientProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -655,6 +658,7 @@ export default function PaymentGatewayClient({
 
       {activeTab === "transactions" && (
         <div className="space-y-6 animate-in fade-in duration-300">
+          <ManualReviewPanel items={manualReviews} />
           {latestApkLink && (
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 p-6 text-white shadow-lg shadow-emerald-200/50">
               <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10" />

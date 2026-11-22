@@ -3,6 +3,19 @@
 import { prisma } from "@/lib/prisma";
 import { buildRedirectUrl, getExpiryMinutes, mapStatus, PublicPaymentStatus } from "@/lib/codepay/core";
 import { expireIfDue, transitionPayment } from "@/lib/codepay/webhooks";
+import { claimSmsAndComplete, earliestAllowedSmsTime, last10Digits } from "@/lib/codepay/verification";
+
+/**
+ * `code` lets the checkout page react: NO_MATCH = keep auto-retrying (the SMS may still be syncing),
+ * EXPIRED / INACTIVE = stop.
+ */
+export type VerifyResult = {
+  success: boolean;
+  message?: string;
+  redirectUrl?: string;
+  code?: "NO_MATCH" | "EXPIRED" | "INACTIVE";
+  pending?: boolean;
+};
 
 type PaymentRow = { id: string; orderId: string; redirectUrl: string };
 
@@ -13,50 +26,12 @@ function returnUrl(payment: PaymentRow, status: PublicPaymentStatus) {
 
 const isSandboxOrder = (orderId: string) => orderId.startsWith("SANDBOX_");
 
-/**
- * A payment can only be used for a checkout if it was received AFTER that checkout was created.
- * Stops customers from re-using an older payment (made for something else) with its TrxID / number.
- * SMS times only have minute precision, so allow a small margin before the checkout's creation time.
- */
-const SMS_TIME_MARGIN_MS = 5 * 60_000;
-const earliestAllowedSmsTime = (checkoutCreatedAt: Date) => new Date(checkoutCreatedAt.getTime() - SMS_TIME_MARGIN_MS);
-
-/**
- * Marks the SMS transaction as used only if it is still unused (prevents one TrxID paying two orders),
- * then completes the checkout. Returns false if the SMS was taken by a concurrent request.
- */
-async function claimSmsAndComplete(
-  paymentId: string,
-  orderId: string,
-  smsTx: { id: string; trxId: string; amount: number; sender: string },
-  method: string,
-  senderNumber: string | null
-) {
-  const claimed = await prisma.bkashSmsTransaction.updateMany({
-    where: { id: smsTx.id, status: "unused" },
-    data: { status: "used", orderId },
-  });
-  if (claimed.count !== 1) return null;
-
-  const updated = await transitionPayment(paymentId, "completed", {
-    trxId: smsTx.trxId,
-    method,
-    senderNumber,
-    paidAmount: smsTx.amount,
-  });
-  if (!updated) {
-    // Checkout was no longer pending (completed/expired/cancelled meanwhile): release the SMS
-    await prisma.bkashSmsTransaction.update({ where: { id: smsTx.id }, data: { status: "unused", orderId: null } });
-  }
-  return updated;
-}
-
 export async function verifyCodePayPayment(
   paymentId: string,
   trxId: string | null,
   method: string,
   senderNumber?: string
-) {
+): Promise<VerifyResult> {
   if (!paymentId || !method) {
     return { success: false, message: "Missing required information." };
   }
@@ -90,11 +65,12 @@ export async function verifyCodePayPayment(
     if (status === "EXPIRED") {
       return {
         success: false,
+        code: "EXPIRED",
         message: "This checkout has expired. If you already paid, please contact the merchant with your Transaction ID.",
       };
     }
     if (status === "CANCELLED" || status === "FAILED") {
-      return { success: false, message: "This checkout is no longer active. Please start a new payment from the merchant's website." };
+      return { success: false, code: "INACTIVE", message: "This checkout is no longer active. Please start a new payment from the merchant's website." };
     }
 
     // Sandbox TrxID 'SANDBOX123' only works for sandbox (test) checkouts
@@ -120,7 +96,7 @@ export async function verifyCodePayPayment(
         return { success: false, message: "Please provide a valid sender mobile number." };
       }
 
-      const cleanedCustomerPhone = senderNumber.replace(/\D/g, "").slice(-10);
+      const cleanedCustomerPhone = last10Digits(senderNumber);
       if (cleanedCustomerPhone.length < 10) {
         return { success: false, message: "Invalid sender mobile number format." };
       }
@@ -137,13 +113,13 @@ export async function verifyCodePayPayment(
 
       // Find one that matches the last 10 digits of the customer's phone
       const matchedTx = unusedTransactions.find((tx) => {
-        const cleanedTxSender = tx.sender.replace(/\D/g, "").slice(-10);
-        return cleanedTxSender === cleanedCustomerPhone;
+        return last10Digits(tx.sender) === cleanedCustomerPhone;
       });
 
       if (!matchedTx) {
         return {
           success: false,
+          code: "NO_MATCH",
           message: `No matching transaction found. Please ensure you sent the exact amount (৳${payment.amount.toFixed(2)}) from the number ${senderNumber} and wait up to 1 minute for SMS sync.`,
         };
       }
@@ -174,6 +150,7 @@ export async function verifyCodePayPayment(
     if (!smsTx) {
       return {
         success: false,
+        code: "NO_MATCH",
         message: `No matching transaction found. Please ensure you sent the exact amount (৳${payment.amount.toFixed(2)}) and entered the correct Transaction ID (TrxID).`,
       };
     }
@@ -194,7 +171,7 @@ export async function verifyCodePayPayment(
  * Customer submitted a bank transfer. Bank transfers can't be verified from SMS, so real checkouts
  * stay PENDING (awaiting the merchant) — never COMPLETED. Sandbox checkouts complete for testing.
  */
-export async function submitBankTransfer(paymentId: string, customerAccount?: string) {
+export async function submitBankTransfer(paymentId: string, customerAccount?: string): Promise<VerifyResult> {
   if (!paymentId) return { success: false, message: "Missing required information." };
   try {
     const found = await prisma.codePayPayment.findUnique({ where: { id: paymentId } });
@@ -224,6 +201,57 @@ export async function submitBankTransfer(paymentId: string, customerAccount?: st
     return { success: true, pending: true, redirectUrl: returnUrl(payment, "PENDING") };
   } catch (error: any) {
     console.error("submitBankTransfer error:", error);
+    return { success: false, message: error.message || "An unexpected error occurred." };
+  }
+}
+
+/**
+ * Customer's TrxID / number still didn't match after the auto-check timer. The details are saved on the
+ * checkout, which stays PENDING (never COMPLETED) and no longer auto-expires. It completes automatically if
+ * the matching SMS syncs later; otherwise the merchant approves or rejects it from the dashboard.
+ */
+export async function submitForManualReview(
+  paymentId: string,
+  method: string,
+  trxId: string | null,
+  senderNumber: string
+): Promise<VerifyResult> {
+  if (!paymentId || !method) return { success: false, message: "Missing required information." };
+  const cleanTrxId = trxId ? trxId.trim().toUpperCase() : null;
+  if (cleanTrxId && !/^[A-Z0-9]{6,20}$/.test(cleanTrxId)) {
+    return { success: false, message: "Please enter a valid Transaction ID (6–20 letters and numbers)." };
+  }
+  if (!/^01\d{9}$/.test(senderNumber || "")) {
+    return { success: false, message: "Please enter the 11-digit number you paid from." };
+  }
+
+  try {
+    // One last automatic check: the SMS may have synced in the meantime
+    const auto = await verifyCodePayPayment(paymentId, cleanTrxId, method, senderNumber);
+    if (auto.success || auto.code !== "NO_MATCH") return auto;
+
+    const found = await prisma.codePayPayment.findUnique({ where: { id: paymentId } });
+    if (!found) return { success: false, message: "Payment session not found." };
+
+    // A TrxID that already paid another order can't be submitted again
+    if (cleanTrxId) {
+      const usedElsewhere = await prisma.codePayPayment.findFirst({
+        where: { userId: found.userId, trxId: cleanTrxId, id: { not: paymentId }, status: { in: ["completed", "pending"] } },
+        select: { id: true },
+      });
+      if (usedElsewhere) return { success: false, message: "This Transaction ID was already submitted for another payment." };
+    }
+
+    const saved = await prisma.codePayPayment.updateMany({
+      where: { id: paymentId, status: "pending" },
+      data: { method, trxId: cleanTrxId, senderNumber },
+    });
+    if (saved.count !== 1) {
+      return { success: false, code: "INACTIVE", message: "This checkout is no longer active. Please start a new payment from the merchant's website." };
+    }
+    return { success: true, pending: true, redirectUrl: returnUrl(found, "PENDING") };
+  } catch (error: any) {
+    console.error("submitForManualReview error:", error);
     return { success: false, message: error.message || "An unexpected error occurred." };
   }
 }
