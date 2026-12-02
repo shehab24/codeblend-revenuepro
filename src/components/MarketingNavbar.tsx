@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/LocaleLink";
 import { auth } from "@clerk/nextjs/server";
 import { ChevronDownIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { MobileMenu } from "./MobileMenu";
@@ -6,6 +6,7 @@ import { LocaleSwitcher } from "./marketing/LocaleSwitcher";
 import { BTN, BrandMark, IconBadge, PILLAR_TONE, PRODUCT_TONE } from "./marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PILLAR_KEYS, PRODUCT_HREF, PRODUCT_ICONS, PRODUCT_KEYS } from "./marketing/icons";
 import { getI18n } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/config";
 
 function Dropdown({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -43,9 +44,9 @@ function DropdownItem({
   );
 }
 
-export async function MarketingNavbar() {
+export async function MarketingNavbar({ locale }: { locale: Locale }) {
   const { userId } = await auth();
-  const { t } = await getI18n();
+  const { t } = await getI18n(locale);
   const c = t.common;
 
   return (

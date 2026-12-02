@@ -21,7 +21,6 @@ export function AdminSettingsClient({
   paymentSettings,
   pixelSettings,
   tutorialSettings,
-  currentTimerHours,
   reminderSettings,
   imagekitSettings,
   pathaoSettings,
@@ -34,7 +33,6 @@ export function AdminSettingsClient({
   paymentSettings: any,
   pixelSettings: { pixelId: string; capiToken: string; testEventCode: string },
   tutorialSettings: { videoUrl: string; playlistUrl: string },
-  currentTimerHours: string,
   reminderSettings: { enabled: string; days: string; subject: string; body: string },
   imagekitSettings: { publicKey: string; privateKey: string; urlEndpoint: string },
   pathaoSettings: { clientId: string; clientSecret: string },
@@ -848,16 +846,7 @@ export function AdminSettingsClient({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Offer Timer (Hours)</label>
-                <input
-                  type="number"
-                  name="DISCOUNTED_OFFER_TIMER_HOURS"
-                  defaultValue={currentTimerHours}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">Video link</label>
                 <input

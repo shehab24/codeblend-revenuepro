@@ -3,13 +3,16 @@ import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 import { FeatureRow, ProductHero, ProductPricingSection } from "@/components/marketing/ProductSections";
 import { Container, Section, SectionHeading } from "@/components/marketing/ui";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, localeAlternates } from "@/lib/i18n/server";
 import { BrandCustomizer } from "./BrandCustomizer";
 
-export const metadata: Metadata = {
-  title: "CodePay — 0% Commission MFS Payment Gateway | CodeBlend",
-  description: "Accept bKash, Nagad, Rocket, Upay and bank transfers directly to your own wallet with automatic TrxID verification.",
-};
+export async function generateMetadata(props: PageProps<"/[lang]/codepay">): Promise<Metadata> {
+  return {
+    title: "CodePay — 0% Commission MFS Payment Gateway | CodeBlend",
+    description: "Accept bKash, Nagad, Rocket, Upay and bank transfers directly to your own wallet with automatic TrxID verification.",
+    alternates: localeAlternates((await props.params).lang, "/codepay"),
+  };
+}
 
 // Screenshot + optional brand colour for each section in t.codepay.sections.
 const SHOTS = [
@@ -20,9 +23,9 @@ const SHOTS = [
   { src: "/codepay-upay.png", width: 485, height: 531, max: "max-w-xs", color: "#b38f00" },
 ];
 
-export default async function CodePayPage() {
+export default async function CodePayPage(props: PageProps<"/[lang]/codepay">) {
   const { userId } = await auth();
-  const { locale, t } = await getI18n();
+  const { locale, t } = await getI18n((await props.params).lang);
   const cp = t.codepay;
 
   return (

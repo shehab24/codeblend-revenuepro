@@ -3,6 +3,14 @@ import { MarketingNavbar } from "@/components/MarketingNavbar";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { LocaleProvider } from "@/components/marketing/LocaleProvider";
 import { getI18n } from "@/lib/i18n/server";
+import { LOCALES } from "@/lib/i18n/config";
+
+// Only /en and /bn exist; any other first segment is a 404.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
 const notoBengali = Noto_Sans_Bengali({
   variable: "--font-bangla",
@@ -15,12 +23,8 @@ const anekBangla = Anek_Bangla({
   subsets: ["bengali"],
 });
 
-export default async function MarketingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { locale, t } = await getI18n();
+export default async function MarketingLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { locale, t } = await getI18n((await params).lang);
 
   return (
     <LocaleProvider locale={locale} common={t.common}>
@@ -30,9 +34,9 @@ export default async function MarketingLayout({
         // Geist covers Latin; Bengali glyphs fall back to Noto Sans Bengali.
         style={{ fontFamily: "var(--font-geist-sans), var(--font-bangla), ui-sans-serif, system-ui, sans-serif" }}
       >
-        <MarketingNavbar />
+        <MarketingNavbar locale={locale} />
         <main className="overflow-x-hidden">{children}</main>
-        <MarketingFooter />
+        <MarketingFooter locale={locale} />
       </div>
     </LocaleProvider>
   );

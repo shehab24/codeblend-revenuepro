@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://codeblend.co"),
   title: "CodeBlend — WordPress, Shopify & AI Automation Solutions",
   description: "WordPress & WooCommerce development, Shopify stores and apps, and AI automation for e-commerce — plus our own fraud prevention and payment tools.",
   other: {

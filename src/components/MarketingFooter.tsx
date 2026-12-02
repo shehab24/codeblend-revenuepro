@@ -1,11 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/marketing/LocaleLink";
 import { EnvelopeIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { BrandMark } from "./marketing/ui";
 import { PILLAR_HREF, PILLAR_KEYS, PRODUCT_HREF, PRODUCT_KEYS, WHATSAPP_URL } from "./marketing/icons";
 import { getI18n } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/config";
 
-export async function MarketingFooter() {
-  const { t } = await getI18n();
+export async function MarketingFooter({ locale }: { locale: Locale }) {
+  const { t } = await getI18n(locale);
   const c = t.common;
 
   const linkClass = "text-sm text-slate-400 transition-colors hover:text-white";

@@ -53,7 +53,6 @@ export async function adminSaveSettings(formData: FormData) {
     "BKASH_API_USERNAME", "BKASH_API_PASSWORD",
     "FB_PIXEL_ID", "FB_CAPI_TOKEN", "FB_TEST_EVENT_CODE",
     "TUTORIAL_VIDEO_URL", "TUTORIAL_PLAYLIST_URL",
-    "DISCOUNTED_OFFER_TIMER_HOURS",
     "INACTIVE_REMINDER_ENABLED", "INACTIVE_REMINDER_DAYS",
     "INACTIVE_REMINDER_SUBJECT", "INACTIVE_REMINDER_BODY",
     "IMAGEKIT_PUBLIC_KEY", "IMAGEKIT_PRIVATE_KEY", "IMAGEKIT_URL_ENDPOINT",
@@ -76,7 +75,6 @@ export async function adminSaveSettings(formData: FormData) {
   revalidatePath("/dashboard/user/revenuepro"); // also revalidate the user side where links show up
   revalidatePath("/dashboard/user/payment-gateway");
   revalidatePath("/dashboard/user");
-  revalidatePath("/discounted-offer");
   return { success: true };
 }
 

@@ -58,6 +58,13 @@ export const en = {
       successBody: "We've sent a confirmation to your email. Sign in to track the status of your request.",
       signIn: "Sign in",
       close: "Close",
+      bookTitle: "Book a free call",
+      bookSubtitle: "Share your contact details, then pick a time that suits you for a 30-minute call.",
+      bookSubmit: "Continue to pick a time",
+      scheduleTitle: "Pick a time for your call",
+      scheduleSubtitle: "Your details are saved. Choose a slot below and you'll get a calendar invite.",
+      scheduledTitle: "Your call is booked",
+      scheduledBody: "A calendar invite is on its way to your email. Talk soon!",
     },
     faqAside: {
       eyebrow: "FAQ",

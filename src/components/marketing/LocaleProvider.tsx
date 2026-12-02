@@ -21,6 +21,11 @@ export function LocaleProvider({
   return <LocaleContext.Provider value={{ locale, common }}>{children}</LocaleContext.Provider>;
 }
 
+// Like useLocale, but returns null outside the marketing site instead of throwing.
+export function useOptionalLocale(): LocaleContextValue | null {
+  return useContext(LocaleContext);
+}
+
 export function useLocale(): LocaleContextValue {
   const ctx = useContext(LocaleContext);
   if (!ctx) throw new Error("useLocale must be used inside <LocaleProvider>");

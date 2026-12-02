@@ -51,7 +51,7 @@ export async function createShowcaseCustomer(data: {
   });
   
   revalidatePath("/dashboard/admin/showcase");
-  revalidatePath("/"); // revalidate front page
+  revalidatePath("/[lang]", "page"); // revalidate front page (/en and /bn)
   return { success: true, customer };
 }
 
@@ -87,7 +87,7 @@ export async function updateShowcaseCustomer(id: string, data: {
   });
   
   revalidatePath("/dashboard/admin/showcase");
-  revalidatePath("/");
+  revalidatePath("/[lang]", "page");
   return { success: true, customer };
 }
 
@@ -99,6 +99,6 @@ export async function deleteShowcaseCustomer(id: string) {
   });
   
   revalidatePath("/dashboard/admin/showcase");
-  revalidatePath("/");
+  revalidatePath("/[lang]", "page");
   return { success: true };
 }

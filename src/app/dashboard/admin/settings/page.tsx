@@ -29,7 +29,6 @@ export default async function AdminSettingsPage() {
     fbTestEventCode,
     tutorialVideoUrl,
     tutorialPlaylistUrl,
-    discountedOfferTimerHours,
     reminderEnabled,
     reminderDays,
     reminderSubject,
@@ -60,7 +59,6 @@ export default async function AdminSettingsPage() {
     prisma.setting.findUnique({ where: { key: "FB_TEST_EVENT_CODE" } }),
     prisma.setting.findUnique({ where: { key: "TUTORIAL_VIDEO_URL" } }),
     prisma.setting.findUnique({ where: { key: "TUTORIAL_PLAYLIST_URL" } }),
-    prisma.setting.findUnique({ where: { key: "DISCOUNTED_OFFER_TIMER_HOURS" } }),
     prisma.setting.findUnique({ where: { key: "INACTIVE_REMINDER_ENABLED" } }),
     prisma.setting.findUnique({ where: { key: "INACTIVE_REMINDER_DAYS" } }),
     prisma.setting.findUnique({ where: { key: "INACTIVE_REMINDER_SUBJECT" } }),
@@ -163,7 +161,6 @@ export default async function AdminSettingsPage() {
         paymentSettings={paymentSettings}
         pixelSettings={pixelSettings}
         tutorialSettings={tutorialSettings}
-        currentTimerHours={discountedOfferTimerHours?.value || "62"}
         reminderSettings={reminderSettings}
         imagekitSettings={imagekitSettings}
         pathaoSettings={pathaoSettings}

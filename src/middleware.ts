@@ -1,5 +1,23 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { BANGLA_COUNTRIES, DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, isMarketingPath, type Locale } from "@/lib/i18n/config";
+
+// Locale for a visitor hitting an unprefixed marketing URL:
+// 1. their saved choice from the language switcher,
+// 2. their country (Vercel, Cloudflare or an nginx GeoIP header) — Bangladesh gets Bangla,
+// 3. otherwise English.
+function preferredLocale(req: NextRequest): Locale {
+  const saved = req.cookies.get(LOCALE_COOKIE)?.value;
+  if (isLocale(saved)) return saved;
+
+  const country = (
+    req.headers.get("x-vercel-ip-country") ??
+    req.headers.get("cf-ipcountry") ??
+    req.headers.get("x-country-code") ??
+    ""
+  ).toUpperCase();
+  return BANGLA_COUNTRIES.has(country) ? "bn" : DEFAULT_LOCALE;
+}
 
 export default clerkMiddleware(async (auth, req) => {
   // Catch Preflight OPTIONS specifically and terminate instantly with HTTP OK
@@ -63,6 +81,21 @@ export default clerkMiddleware(async (auth, req) => {
         }
       }
       return NextResponse.redirect(new URL("/", req.url));
+    }
+
+    // 3. Retired landing page: send old links (incl. ads) to the home page.
+    const retired = pathname.match(/^\/(?:(en|bn)\/)?discounted-offer\/?$/);
+    if (retired) {
+      const url = req.nextUrl.clone();
+      url.pathname = `/${retired[1] ?? preferredLocale(req)}`;
+      return NextResponse.redirect(url);
+    }
+
+    // 4. Marketing pages live under /en and /bn; send unprefixed URLs to the right one.
+    if (req.method === "GET" && isMarketingPath(pathname)) {
+      const url = req.nextUrl.clone();
+      url.pathname = `/${preferredLocale(req)}${pathname === "/" ? "" : pathname}`;
+      return NextResponse.redirect(url);
     }
   }
 

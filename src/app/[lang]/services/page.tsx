@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/LocaleLink";
 import { ArrowRightIcon, CodeBracketIcon, PresentationChartLineIcon, WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import { LeadCTAButton } from "@/components/LeadPopup";
 import { CtaBand, Faq, ProcessSteps } from "@/components/marketing/Blocks";
 import { ServiceVisual } from "@/components/marketing/visuals";
 import { BTN, CARD, CheckList, Container, IconBadge, Section, SectionHeading, PILLAR_TONE } from "@/components/marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PILLAR_KEYS } from "@/components/marketing/icons";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, localeAlternates } from "@/lib/i18n/server";
 
 const EXTRA_ICONS = [CodeBracketIcon, PresentationChartLineIcon, WrenchScrewdriverIcon];
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return { title: t.services.meta.title, description: t.services.meta.description };
+export async function generateMetadata(props: PageProps<"/[lang]/services">): Promise<Metadata> {
+  const { lang } = await props.params;
+  const { t } = await getI18n(lang);
+  return { title: t.services.meta.title, description: t.services.meta.description, alternates: localeAlternates(lang, "/services") };
 }
 
-export default async function ServicesPage() {
-  const { locale, t } = await getI18n();
+export default async function ServicesPage(props: PageProps<"/[lang]/services">) {
+  const { locale, t } = await getI18n((await props.params).lang);
   const s = t.services;
   const labels = t.serviceDetail.labels;
 
@@ -115,6 +116,7 @@ export default async function ServicesPage() {
           primary={t.common.cta.bookCall}
           secondary={t.home.finalCta.secondary}
           leadService="Free Consultation"
+          bookCall
         />
       </section>
 

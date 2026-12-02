@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/LocaleLink";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { LeadCTAButton } from "@/components/LeadPopup";
 import type { Locale } from "@/lib/i18n/config";

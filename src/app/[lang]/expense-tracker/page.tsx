@@ -4,20 +4,23 @@ import { auth } from "@clerk/nextjs/server";
 import { ArrowDownTrayIcon, ClockIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { FeatureRow, ProductHero, ProductPricingSection } from "@/components/marketing/ProductSections";
 import { Container, IconBadge, Section, SectionHeading } from "@/components/marketing/ui";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, localeAlternates } from "@/lib/i18n/server";
 import { CashflowChart, DashboardShots } from "./ExpenseWidgets";
 
-export const metadata: Metadata = {
-  title: "Expense Tracker — Automated Cashflow Ledger | CodeBlend",
-  description: "Turn bKash, Nagad and Rocket SMS into a live cashflow dashboard with BDT/USD views and exports.",
-};
+export async function generateMetadata(props: PageProps<"/[lang]/expense-tracker">): Promise<Metadata> {
+  return {
+    title: "Expense Tracker — Automated Cashflow Ledger | CodeBlend",
+    description: "Turn bKash, Nagad and Rocket SMS into a live cashflow dashboard with BDT/USD views and exports.",
+    alternates: localeAlternates((await props.params).lang, "/expense-tracker"),
+  };
+}
 
 const TOOL_ICONS = [ClockIcon, MagnifyingGlassIcon, ArrowDownTrayIcon];
 const MOBILE_SHOTS = ["/expense-mobile-main-v3.png", "/expense-mobile-add-v3.png", "/expense-mobile-activity-v3.png"];
 
-export default async function ExpenseTrackerPage() {
+export default async function ExpenseTrackerPage(props: PageProps<"/[lang]/expense-tracker">) {
   const { userId } = await auth();
-  const { locale, t } = await getI18n();
+  const { locale, t } = await getI18n((await props.params).lang);
   const e = t.expense;
 
   return (

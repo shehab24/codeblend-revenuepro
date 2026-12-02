@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/LocaleLink";
 import { notFound } from "next/navigation";
 import {
   ArrowPathIcon,
   ArrowRightIcon,
+  CalendarDaysIcon,
   ArrowsRightLeftIcon,
   ArrowTrendingUpIcon,
   ArrowUpRightIcon,
@@ -29,7 +30,7 @@ import { CtaBand, Faq, ProcessSteps } from "@/components/marketing/Blocks";
 import { ServiceVisual } from "@/components/marketing/visuals";
 import { BTN, CARD, CARD_DARK, CheckList, Container, Eyebrow, IconBadge, Section, SectionHeading, PILLAR_TONE, TONES } from "@/components/marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PILLAR_KEYS, pillarFromSlug, type PillarKey } from "@/components/marketing/icons";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, localeAlternates } from "@/lib/i18n/server";
 import { localizeDigits } from "@/lib/i18n/config";
 
 // One icon per offering, in the same order as t.services.pillars[key].items.
@@ -45,16 +46,21 @@ async function resolve(params: Promise<{ slug: string }>) {
   return pillar;
 }
 
-export async function generateMetadata(props: PageProps<"/services/[slug]">): Promise<Metadata> {
-  const pillar = pillarFromSlug((await props.params).slug);
+export async function generateMetadata(props: PageProps<"/[lang]/services/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await props.params;
+  const pillar = pillarFromSlug(slug);
   if (!pillar) return {};
-  const { t } = await getI18n();
-  return { title: t.serviceDetail[pillar].meta.title, description: t.serviceDetail[pillar].meta.description };
+  const { t } = await getI18n(lang);
+  return {
+    title: t.serviceDetail[pillar].meta.title,
+    description: t.serviceDetail[pillar].meta.description,
+    alternates: localeAlternates(lang, `/services/${slug}`),
+  };
 }
 
-export default async function ServiceDetailPage(props: PageProps<"/services/[slug]">) {
+export default async function ServiceDetailPage(props: PageProps<"/[lang]/services/[slug]">) {
   const pillar = await resolve(props.params);
-  const { locale, t } = await getI18n();
+  const { locale, t } = await getI18n((await props.params).lang);
   const p = t.services.pillars[pillar];
   const d = t.serviceDetail[pillar];
   const labels = t.serviceDetail.labels;
@@ -89,7 +95,9 @@ export default async function ServiceDetailPage(props: PageProps<"/services/[slu
                 <LeadCTAButton serviceType={p.lead} className={BTN.primary}>
                   {p.cta} <ArrowRightIcon className="h-4 w-4" />
                 </LeadCTAButton>
-                <a href="#offerings" className={BTN.secondary}>{labels.offeringsEyebrow}</a>
+                <LeadCTAButton serviceType={p.lead} bookCall className={BTN.secondary}>
+                  <CalendarDaysIcon className="h-4 w-4" /> {t.common.cta.bookCall}
+                </LeadCTAButton>
               </div>
               <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
                 {d.bullets.map((b) => (
@@ -226,7 +234,7 @@ export default async function ServiceDetailPage(props: PageProps<"/services/[slu
       </Section>
 
       <section className="pb-24 md:pb-32">
-        <CtaBand title={labels.ctaTitle} subtitle={labels.ctaSubtitle} primary={p.cta} secondary={t.home.finalCta.secondary} leadService={p.lead} />
+        <CtaBand title={labels.ctaTitle} subtitle={labels.ctaSubtitle} primary={t.common.cta.bookCall} secondary={t.home.finalCta.secondary} leadService={p.lead} bookCall />
       </section>
     </div>
   );

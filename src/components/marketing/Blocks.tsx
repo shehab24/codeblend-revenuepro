@@ -166,12 +166,14 @@ export function CtaBand({
   primary,
   secondary,
   leadService = "Get Started",
+  bookCall = false,
 }: {
   title: string;
   subtitle: string;
   primary: string;
   secondary: string;
   leadService?: string;
+  bookCall?: boolean;
 }) {
   return (
     <Container>
@@ -182,7 +184,7 @@ export function CtaBand({
           <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-white text-balance sm:text-5xl">{title}</h2>
           <p className="mx-auto mt-5 max-w-xl text-base text-slate-400 sm:text-lg">{subtitle}</p>
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-            <LeadCTAButton serviceType={leadService} className={BTN.accent}>
+            <LeadCTAButton serviceType={leadService} bookCall={bookCall} className={BTN.accent}>
               {primary} →
             </LeadCTAButton>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={BTN.ghostDark}>

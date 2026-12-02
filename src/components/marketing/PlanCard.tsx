@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/LocaleLink";
 import { LeadCTAButton } from "@/components/LeadPopup";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";

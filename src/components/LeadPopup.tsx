@@ -1,15 +1,32 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/marketing/LocaleLink";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon, XMarkIcon, ClipboardDocumentCheckIcon } from "@heroicons/react/24/outline";
 import { submitLead } from "@/actions/leadActions";
 import { trackFBEvent } from "@/components/FacebookPixel";
 import { useLocale } from "@/components/marketing/LocaleProvider";
+import { CALENDLY_URL } from "@/components/marketing/icons";
 
 // Service types that also ask for the customer's website.
 const NEEDS_WEBSITE = ["Free Trial", "Monthly Plan", "Quarterly Plan", "Get Started"];
+
+type Contact = { name: string; email: string; phone: string };
+
+// Calendly inline embed with the contact details pre-filled (a1 = first custom
+// question, which is the phone number on our event).
+function calendlySrc({ name, email, phone }: Contact) {
+  const params = new URLSearchParams({
+    embed_domain: window.location.host,
+    embed_type: "Inline",
+    hide_gdpr_banner: "1",
+    name,
+    email,
+    a1: phone,
+  });
+  return `${CALENDLY_URL}?${params}`;
+}
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/10";
@@ -18,10 +35,13 @@ export function LeadCTAButton({
   children,
   className,
   serviceType = "General Inquiry",
+  bookCall = false,
 }: {
   children: React.ReactNode;
   className?: string;
   serviceType?: string;
+  /** Collect name/email/phone, then show the Calendly scheduler. */
+  bookCall?: boolean;
 }) {
   const { common } = useLocale();
   const t = common.lead;
@@ -29,6 +49,10 @@ export function LeadCTAButton({
   const [mounted, setMounted] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [contact, setContact] = useState<Contact | null>(null);
+  const [scheduled, setScheduled] = useState(false);
+  const requestType = bookCall ? `Call Booking — ${serviceType}` : serviceType;
+  const scheduling = bookCall && status === "success" && contact !== null;
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -46,11 +70,18 @@ export function LeadCTAButton({
     const result = await submitLead(formData);
 
     if (result.success) {
+      if (bookCall) {
+        setContact({
+          name: String(formData.get("name") ?? ""),
+          email: String(formData.get("email") ?? ""),
+          phone: String(formData.get("phone") ?? ""),
+        });
+      }
       setStatus("success");
       // Fire client-side Facebook Pixel Lead event
       trackFBEvent("Lead", {
-        content_name: serviceType,
-        content_category: "Service Request",
+        content_name: requestType,
+        content_category: bookCall ? "Call Booking" : "Service Request",
       });
     } else {
       setStatus("error");
@@ -63,8 +94,24 @@ export function LeadCTAButton({
     setTimeout(() => {
       setStatus("idle");
       setErrorMessage("");
+      setContact(null);
+      setScheduled(false);
     }, 300);
   };
+
+  // Calendly posts a message to the parent page once a slot is booked.
+  useEffect(() => {
+    if (!scheduling) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== "https://calendly.com") return;
+      if (e.data?.event === "calendly.event_scheduled") {
+        setScheduled(true);
+        trackFBEvent("Schedule", { content_name: requestType });
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [scheduling, requestType]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -82,7 +129,9 @@ export function LeadCTAButton({
         <div
           role="dialog"
           aria-modal="true"
-          className="pointer-events-auto relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white shadow-2xl"
+          className={`pointer-events-auto relative max-h-[92vh] w-full overflow-y-auto rounded-3xl bg-white shadow-2xl transition-[max-width] ${
+            scheduling ? "max-w-4xl" : "max-w-md"
+          }`}
         >
           <button
             onClick={handleClose}
@@ -92,8 +141,32 @@ export function LeadCTAButton({
             <XMarkIcon className="h-5 w-5" />
           </button>
 
-          <div className="p-7 sm:p-8">
-            {status === "success" ? (
+          <div className={scheduling ? "p-4 sm:p-6" : "p-7 sm:p-8"}>
+            {scheduling ? (
+              <div>
+                <div className="mb-4 pl-2 pr-10 pt-2">
+                  {scheduled ? (
+                    <div className="flex items-start gap-3 rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-100">
+                      <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" strokeWidth={2.5} />
+                      <div>
+                        <p className="text-sm font-semibold text-emerald-900">{t.scheduledTitle}</p>
+                        <p className="text-xs text-emerald-800/80">{t.scheduledBody}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t.scheduleTitle}</h2>
+                      <p className="mt-1 text-sm text-slate-500">{t.scheduleSubtitle}</p>
+                    </>
+                  )}
+                </div>
+                <iframe
+                  src={calendlySrc(contact)}
+                  title={t.scheduleTitle}
+                  className="h-[70vh] min-h-[560px] w-full rounded-2xl"
+                />
+              </div>
+            ) : status === "success" ? (
               <div className="py-4 text-center">
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                   <CheckIcon className="h-8 w-8" strokeWidth={2.5} />
@@ -119,8 +192,8 @@ export function LeadCTAButton({
             ) : (
               <>
                 <div className="mb-6 pr-6">
-                  <h2 className="text-xl font-extrabold leading-snug text-slate-900 sm:text-2xl">{t.title}</h2>
-                  <p className="mt-1.5 text-sm text-slate-500">{t.subtitle}</p>
+                  <h2 className="text-xl font-extrabold leading-snug text-slate-900 sm:text-2xl">{bookCall ? t.bookTitle : t.title}</h2>
+                  <p className="mt-1.5 text-sm text-slate-500">{bookCall ? t.bookSubtitle : t.subtitle}</p>
                 </div>
 
                 <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2.5">
@@ -131,7 +204,7 @@ export function LeadCTAButton({
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <input type="hidden" name="serviceType" value={serviceType} />
+                  <input type="hidden" name="serviceType" value={requestType} />
 
                   {/* ── ANTI-SPAM HONEYPOT ── */}
                   <div style={{ display: "none" }} aria-hidden="true">
@@ -157,7 +230,7 @@ export function LeadCTAButton({
                     </span>
                     <input type="tel" name="phone" required placeholder="+880 1XXX-XXXXXX" className={inputClass} />
                   </label>
-                  {NEEDS_WEBSITE.includes(serviceType) && (
+                  {!bookCall && NEEDS_WEBSITE.includes(serviceType) && (
                     <label className="block">
                       <span className="mb-1.5 block text-sm font-medium text-slate-700">
                         {t.website} <span className="text-rose-500">*</span>
@@ -177,7 +250,7 @@ export function LeadCTAButton({
                     disabled={status === "loading"}
                     className="w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
                   >
-                    {status === "loading" ? t.submitting : t.submit}
+                    {status === "loading" ? t.submitting : bookCall ? t.bookSubmit : t.submit}
                   </button>
                 </form>
               </>

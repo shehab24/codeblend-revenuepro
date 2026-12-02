@@ -1,4 +1,5 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import Link from "@/components/marketing/LocaleLink";
 import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 import {
@@ -23,7 +24,7 @@ import { CtaBand, Faq, LogoCloud, ProcessSteps } from "@/components/marketing/Bl
 import { AIVisual, ShopifyVisual, WordPressVisual } from "@/components/marketing/visuals";
 import { BTN, CARD, CARD_DARK, Container, Eyebrow, IconBadge, Section, SectionHeading, PILLAR_TONE, PRODUCT_TONE } from "@/components/marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PRODUCT_HREF, PRODUCT_ICONS, PRODUCT_KEYS } from "@/components/marketing/icons";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, localeAlternates } from "@/lib/i18n/server";
 import { localizeDigits } from "@/lib/i18n/config";
 
 const FLOW_ICONS = [ShoppingCartIcon, ShieldCheckIcon, TruckIcon, ChatBubbleLeftRightIcon];
@@ -83,9 +84,13 @@ function PillarCard({
   );
 }
 
-export default async function Home() {
+export async function generateMetadata(props: PageProps<"/[lang]">): Promise<Metadata> {
+  return { alternates: localeAlternates((await props.params).lang, "") };
+}
+
+export default async function Home(props: PageProps<"/[lang]">) {
   const { userId } = await auth();
-  const { locale, t } = await getI18n();
+  const { locale, t } = await getI18n((await props.params).lang);
   const h = t.home;
   const c = t.common;
   const sd = t.serviceDetail;

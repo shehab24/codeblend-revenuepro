@@ -25,3 +25,47 @@ export function toBanglaDigits(value: string | number): string {
 export function localizeDigits(value: string | number, locale: Locale): string {
   return locale === "bn" ? toBanglaDigits(value) : String(value);
 }
+
+// ── Locale-prefixed URLs (/en/..., /bn/...) ──────────────────────────────
+// Top-level marketing routes that live under app/[lang]. Anything else
+// (dashboard, auth, api, pay, share) is not localized and keeps its URL.
+export const MARKETING_ROUTES = [
+  "/services",
+  "/pricing",
+  "/features",
+  "/fraud-check",
+  "/revenuepro",
+  "/codepay",
+  "/expense-tracker",
+] as const;
+
+export function isMarketingPath(pathname: string): boolean {
+  return pathname === "/" || MARKETING_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+}
+
+// The locale prefix of a path, if it has one ("/bn/pricing" -> "bn").
+export function localeFromPath(pathname: string): Locale | null {
+  const first = pathname.split("/")[1];
+  return isLocale(first) ? first : null;
+}
+
+// "/pricing#plans" -> "/bn/pricing#plans". Non-marketing paths, external URLs
+// and already-prefixed paths are returned unchanged.
+export function localizeHref(href: string, locale: Locale): string {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  const match = href.match(/^([^?#]*)(.*)$/)!;
+  const path = match[1] || "/";
+  if (localeFromPath(path) || !isMarketingPath(path)) return href;
+  return `/${locale}${path === "/" ? "" : path}${match[2]}`;
+}
+
+// Swap the locale prefix of the current path ("/en/pricing" -> "/bn/pricing").
+export function switchLocalePath(pathname: string, locale: Locale): string {
+  const current = localeFromPath(pathname);
+  if (!current) return localizeHref(pathname, locale);
+  const rest = pathname.slice(current.length + 1);
+  return `/${locale}${rest}`;
+}
+
+// Country codes that default to Bangla on first visit; everyone else gets English.
+export const BANGLA_COUNTRIES = new Set(["BD"]);

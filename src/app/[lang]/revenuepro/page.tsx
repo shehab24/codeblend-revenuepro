@@ -4,13 +4,16 @@ import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import InteractiveImage from "@/components/InteractiveImage";
 import { FeatureRow, ProductHero, ProductPricingSection } from "@/components/marketing/ProductSections";
 import { BrowserFrame, Container, Section, SectionHeading } from "@/components/marketing/ui";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, localeAlternates } from "@/lib/i18n/server";
 import { CartImageTabs } from "./CartImageTabs";
 
-export const metadata: Metadata = {
-  title: "RevenuePro — WooCommerce Fraud Prevention & Order Automation | CodeBlend",
-  description: "Courier-based fraud detection, OTP verification, partial payments, cart recovery and courier auto-booking for WooCommerce.",
-};
+export async function generateMetadata(props: PageProps<"/[lang]/revenuepro">): Promise<Metadata> {
+  return {
+    title: "RevenuePro — WooCommerce Fraud Prevention & Order Automation | CodeBlend",
+    description: "Courier-based fraud detection, OTP verification, partial payments, cart recovery and courier auto-booking for WooCommerce.",
+    alternates: localeAlternates((await props.params).lang, "/revenuepro"),
+  };
+}
 
 function Shot({ src, alt, width, height, className = "max-w-lg" }: { src: string; alt: string; width: number; height: number; className?: string }) {
   return (
@@ -20,9 +23,9 @@ function Shot({ src, alt, width, height, className = "max-w-lg" }: { src: string
   );
 }
 
-export default async function RevenueProPage() {
+export default async function RevenueProPage(props: PageProps<"/[lang]/revenuepro">) {
   const { userId } = await auth();
-  const { locale, t } = await getI18n();
+  const { locale, t } = await getI18n((await props.params).lang);
   const r = t.revenuepro;
   const [bkash, partial, otp, fraud, cart, sms, courier, tracking, quick] = r.sections;
 

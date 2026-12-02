@@ -48,3 +48,7 @@ export const PRODUCT_HREF = {
 };
 
 export const WHATSAPP_URL = "https://wa.me/8801570296656";
+
+// 30-minute consultation call. The event's first custom invitee question should
+// be "Phone number" so the phone from our form pre-fills it (Calendly param a1).
+export const CALENDLY_URL = "https://calendly.com/mdshehab204/30min";
