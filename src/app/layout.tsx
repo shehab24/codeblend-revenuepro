@@ -17,6 +17,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "CodeBlend — WordPress, Shopify & AI Automation Solutions",
   description: "WordPress & WooCommerce development, Shopify stores and apps, and AI automation for e-commerce — plus our own fraud prevention and payment tools.",
+  verification: {
+    google: "A6Od99eDpAzUyey8vWz9FQnxB3cNSHTFd9hZpRE_UAg",
+  },
   other: {
     "facebook-domain-verification": "zvxdkdltjgrfkj5c6w7heb2i31ph9l",
   },
