@@ -30,7 +30,9 @@ import { CtaBand, Faq, ProcessSteps } from "@/components/marketing/Blocks";
 import { ServiceVisual } from "@/components/marketing/visuals";
 import { BTN, CARD, CARD_DARK, CheckList, Container, Eyebrow, IconBadge, Section, SectionHeading, PILLAR_TONE, TONES } from "@/components/marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PILLAR_KEYS, pillarFromSlug, type PillarKey } from "@/components/marketing/icons";
-import { getI18n, localeAlternates } from "@/lib/i18n/server";
+import { getI18n, pageMetadata } from "@/lib/i18n/server";
+import { ServicePricingGrid } from "@/components/marketing/ServicePricing";
+import { getServicePricing } from "@/components/marketing/serviceOffers";
 import { localizeDigits } from "@/lib/i18n/config";
 
 // One icon per offering, in the same order as t.services.pillars[key].items.
@@ -51,11 +53,8 @@ export async function generateMetadata(props: PageProps<"/[lang]/services/[slug]
   const pillar = pillarFromSlug(slug);
   if (!pillar) return {};
   const { t } = await getI18n(lang);
-  return {
-    title: t.serviceDetail[pillar].meta.title,
-    description: t.serviceDetail[pillar].meta.description,
-    alternates: localeAlternates(lang, `/services/${slug}`),
-  };
+  const { title, description } = t.serviceDetail[pillar].meta;
+  return pageMetadata(lang, `/services/${slug}`, title, description);
 }
 
 export default async function ServiceDetailPage(props: PageProps<"/[lang]/services/[slug]">) {
@@ -67,6 +66,8 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
   const tone = PILLAR_TONE[pillar];
   const Icon = PILLAR_ICONS[pillar];
   const others = PILLAR_KEYS.filter((k) => k !== pillar);
+  const pricing = getServicePricing(locale);
+  const offers = pricing?.offers.filter((o) => o.pillars.includes(pillar)) ?? [];
 
   return (
     <div className="overflow-x-hidden">
@@ -135,6 +136,13 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
           </div>
         </Container>
       </Section>
+
+      {/* ═══════════ PRICING (locales with prices only) ═══════════ */}
+      {pricing && offers.length > 0 && (
+        <Section id="pricing">
+          <ServicePricingGrid t={pricing} offers={offers} variant="detail" />
+        </Section>
+      )}
 
       {/* ═══════════ USE CASES ═══════════ */}
       <Section dark>

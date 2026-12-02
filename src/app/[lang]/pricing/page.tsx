@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { PricingSectionWithTabs } from "@/components/PricingSectionWithTabs";
 import { LogoCloud } from "@/components/marketing/Blocks";
-import { getI18n, localeAlternates } from "@/lib/i18n/server";
+import { getI18n, pageMetadata } from "@/lib/i18n/server";
 
 export async function generateMetadata(props: PageProps<"/[lang]/pricing">): Promise<Metadata> {
   const { lang } = await props.params;
   const { t } = await getI18n(lang);
-  return { title: t.pricing.meta.title, description: t.pricing.meta.description, alternates: localeAlternates(lang, "/pricing") };
+  return pageMetadata(lang, "/pricing", t.pricing.meta.title, t.pricing.meta.description);
 }
 
 export default async function PricingPage(props: PageProps<"/[lang]/pricing">) {

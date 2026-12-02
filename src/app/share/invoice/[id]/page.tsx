@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import SharePageControls from "@/components/SharePageControls";
 import { getCurrencySymbol } from "@/lib/currency";
+
+// Private page: keep it out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function PublicInvoicePage({
   params,

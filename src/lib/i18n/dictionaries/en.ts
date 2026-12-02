@@ -86,6 +86,10 @@ export const en = {
   },
 
   home: {
+    meta: {
+      title: "CodeBlend — WordPress, Shopify & AI Automation Solutions",
+      description: "WordPress & WooCommerce development, Shopify stores and apps, and AI automation for e-commerce — plus our own fraud prevention and payment tools.",
+    },
     hero: {
       badge: "WordPress · Shopify · AI Automation",
       titleA: "We build, automate &",
@@ -282,7 +286,7 @@ export const en = {
     faq: {
       title: "Frequently asked questions",
       items: [
-        { q: "How much does a project cost?", a: "Every project gets a fixed quote after a free discovery call. Small automations start low; full store builds depend on scope." },
+        { q: "How much does a project cost?", a: "Our packages have clear starting prices — a Speed Fix from $249, landing pages from $499 and full websites from $1,499. After a free call you get a fixed quote, so the price never changes mid-project." },
         { q: "How long does it take?", a: "Most automations go live in 1–2 weeks. A complete store usually takes 3–6 weeks." },
         { q: "Do you work with clients outside Bangladesh?", a: "Yes. We work with clients worldwide and invoice in USD or BDT." },
         { q: "What happens after launch?", a: "You get a support period with every project, and optional monthly care plans after that." },
@@ -417,8 +421,8 @@ export const en = {
 
   features: {
     meta: {
-      title: "Product Features — CodeBlend",
-      description: "Detailed features of RevenuePro, CodePay and Expense Tracker.",
+      title: "Features — RevenuePro, CodePay & Expense Tracker | CodeBlend",
+      description: "Courier fraud checks, OTP verification, auto-verified MFS payments and automated cashflow tracking — every feature of RevenuePro, CodePay and Expense Tracker.",
     },
     hero: {
       eyebrow: "Product features",
@@ -476,8 +480,8 @@ export const en = {
 
   pricing: {
     meta: {
-      title: "Pricing — CodeBlend",
-      description: "Simple, transparent pricing for RevenuePro, CodePay and Expense Tracker.",
+      title: "Pricing — RevenuePro, CodePay & Expense Tracker | CodeBlend",
+      description: "Monthly and quarterly plans for RevenuePro fraud protection, the CodePay payment gateway and Expense Tracker.",
     },
     eyebrow: "Simple, transparent pricing",
     title: "Plans for every stage",
@@ -578,6 +582,10 @@ export const en = {
   },
 
   revenuepro: {
+    meta: {
+      title: "RevenuePro — WooCommerce Fraud Prevention & Order Automation | CodeBlend",
+      description: "Courier-based fraud detection, OTP verification, partial payments, cart recovery and courier auto-booking for WooCommerce.",
+    },
     hero: {
       badge: "WooCommerce protection suite",
       title: "Protect your WooCommerce sales",
@@ -685,6 +693,10 @@ export const en = {
   },
 
   codepay: {
+    meta: {
+      title: "CodePay — 0% Commission MFS Payment Gateway | CodeBlend",
+      description: "Accept bKash, Nagad, Rocket, Upay and bank transfers directly to your own wallet with automatic TrxID verification.",
+    },
     hero: {
       badge: "MFS payment gateway",
       title: "Accept MFS payments directly",
@@ -753,6 +765,10 @@ export const en = {
   },
 
   expense: {
+    meta: {
+      title: "Expense Tracker — Automated Cashflow Ledger | CodeBlend",
+      description: "Turn bKash, Nagad and Rocket SMS into a live cashflow dashboard with BDT/USD views and exports.",
+    },
     hero: {
       badge: "Cashflow ledger automation",
       title: "Automate personal & business",
@@ -805,6 +821,10 @@ export const en = {
   },
 
   fraud: {
+    meta: {
+      title: "Free Courier Fraud Check for Bangladesh | CodeBlend",
+      description: "Check any Bangladeshi mobile number's delivery history across Steadfast, Pathao, RedX and more before you ship an order.",
+    },
     title: "Courier fraud check",
     subtitle: "Check any Bangladeshi mobile number's delivery history across major couriers before you ship.",
     successRate: "Success rate",

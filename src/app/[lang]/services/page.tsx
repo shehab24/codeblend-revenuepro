@@ -6,20 +6,23 @@ import { CtaBand, Faq, ProcessSteps } from "@/components/marketing/Blocks";
 import { ServiceVisual } from "@/components/marketing/visuals";
 import { BTN, CARD, CheckList, Container, IconBadge, Section, SectionHeading, PILLAR_TONE } from "@/components/marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PILLAR_KEYS } from "@/components/marketing/icons";
-import { getI18n, localeAlternates } from "@/lib/i18n/server";
+import { getI18n, pageMetadata } from "@/lib/i18n/server";
+import { ServicePricingGrid } from "@/components/marketing/ServicePricing";
+import { getServicePricing } from "@/components/marketing/serviceOffers";
 
 const EXTRA_ICONS = [CodeBracketIcon, PresentationChartLineIcon, WrenchScrewdriverIcon];
 
 export async function generateMetadata(props: PageProps<"/[lang]/services">): Promise<Metadata> {
   const { lang } = await props.params;
   const { t } = await getI18n(lang);
-  return { title: t.services.meta.title, description: t.services.meta.description, alternates: localeAlternates(lang, "/services") };
+  return pageMetadata(lang, "/services", t.services.meta.title, t.services.meta.description);
 }
 
 export default async function ServicesPage(props: PageProps<"/[lang]/services">) {
   const { locale, t } = await getI18n((await props.params).lang);
   const s = t.services;
   const labels = t.serviceDetail.labels;
+  const pricing = getServicePricing(locale);
 
   return (
     <div className="overflow-x-hidden">
@@ -80,7 +83,13 @@ export default async function ServicesPage(props: PageProps<"/[lang]/services">)
         </Container>
       </Section>
 
-      <Section>
+      {pricing && (
+        <Section id="pricing">
+          <ServicePricingGrid t={pricing} offers={pricing.offers} />
+        </Section>
+      )}
+
+      <Section muted={!!pricing}>
         <Container>
           <SectionHeading eyebrow={s.extras.eyebrow} title={s.extras.title} tone="slate" />
           <div className="grid gap-5 md:grid-cols-3">
@@ -101,11 +110,11 @@ export default async function ServicesPage(props: PageProps<"/[lang]/services">)
         </Container>
       </Section>
 
-      <Section muted>
+      <Section muted={!pricing}>
         <ProcessSteps eyebrow={t.home.process.eyebrow} title={t.home.process.title} highlight={t.home.process.highlight} steps={t.home.process.steps} locale={locale} />
       </Section>
 
-      <Section>
+      <Section muted={!!pricing}>
         <Faq title={s.faq.title} items={s.faq.items} aside={t.common.faqAside} locale={locale} />
       </Section>
 

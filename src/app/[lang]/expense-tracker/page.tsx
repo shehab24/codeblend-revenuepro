@@ -4,15 +4,13 @@ import { auth } from "@clerk/nextjs/server";
 import { ArrowDownTrayIcon, ClockIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { FeatureRow, ProductHero, ProductPricingSection } from "@/components/marketing/ProductSections";
 import { Container, IconBadge, Section, SectionHeading } from "@/components/marketing/ui";
-import { getI18n, localeAlternates } from "@/lib/i18n/server";
+import { getI18n, pageMetadata } from "@/lib/i18n/server";
 import { CashflowChart, DashboardShots } from "./ExpenseWidgets";
 
 export async function generateMetadata(props: PageProps<"/[lang]/expense-tracker">): Promise<Metadata> {
-  return {
-    title: "Expense Tracker — Automated Cashflow Ledger | CodeBlend",
-    description: "Turn bKash, Nagad and Rocket SMS into a live cashflow dashboard with BDT/USD views and exports.",
-    alternates: localeAlternates((await props.params).lang, "/expense-tracker"),
-  };
+  const { lang } = await props.params;
+  const { t } = await getI18n(lang);
+  return pageMetadata(lang, "/expense-tracker", t.expense.meta.title, t.expense.meta.description);
 }
 
 const TOOL_ICONS = [ClockIcon, MagnifyingGlassIcon, ArrowDownTrayIcon];

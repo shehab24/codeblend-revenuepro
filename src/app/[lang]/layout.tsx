@@ -23,6 +23,30 @@ const anekBangla = Anek_Bangla({
   subsets: ["bengali"],
 });
 
+// Tells search engines who runs the site (shown in knowledge panels / rich results).
+const ORGANIZATION_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://codeblend.co/#organization",
+      name: "CodeBlend",
+      url: "https://codeblend.co",
+      email: "info@codeblend.co",
+      telephone: "+8801570296656",
+      address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://codeblend.co/#website",
+      name: "CodeBlend",
+      url: "https://codeblend.co",
+      inLanguage: ["en", "bn"],
+      publisher: { "@id": "https://codeblend.co/#organization" },
+    },
+  ],
+};
+
 export default async function MarketingLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { locale, t } = await getI18n((await params).lang);
 
@@ -34,6 +58,7 @@ export default async function MarketingLayout({ children, params }: LayoutProps<
         // Geist covers Latin; Bengali glyphs fall back to Noto Sans Bengali.
         style={{ fontFamily: "var(--font-geist-sans), var(--font-bangla), ui-sans-serif, system-ui, sans-serif" }}
       >
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_LD) }} />
         <MarketingNavbar locale={locale} />
         <main className="overflow-x-hidden">{children}</main>
         <MarketingFooter locale={locale} />

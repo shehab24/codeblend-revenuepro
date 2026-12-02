@@ -24,7 +24,7 @@ import { CtaBand, Faq, LogoCloud, ProcessSteps } from "@/components/marketing/Bl
 import { AIVisual, ShopifyVisual, WordPressVisual } from "@/components/marketing/visuals";
 import { BTN, CARD, CARD_DARK, Container, Eyebrow, IconBadge, Section, SectionHeading, PILLAR_TONE, PRODUCT_TONE } from "@/components/marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PRODUCT_HREF, PRODUCT_ICONS, PRODUCT_KEYS } from "@/components/marketing/icons";
-import { getI18n, localeAlternates } from "@/lib/i18n/server";
+import { getI18n, pageMetadata } from "@/lib/i18n/server";
 import { localizeDigits } from "@/lib/i18n/config";
 
 const FLOW_ICONS = [ShoppingCartIcon, ShieldCheckIcon, TruckIcon, ChatBubbleLeftRightIcon];
@@ -85,7 +85,9 @@ function PillarCard({
 }
 
 export async function generateMetadata(props: PageProps<"/[lang]">): Promise<Metadata> {
-  return { alternates: localeAlternates((await props.params).lang, "") };
+  const { lang } = await props.params;
+  const { t } = await getI18n(lang);
+  return pageMetadata(lang, "", t.home.meta.title, t.home.meta.description);
 }
 
 export default async function Home(props: PageProps<"/[lang]">) {

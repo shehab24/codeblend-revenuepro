@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ReactNode } from "react";
+import type { Metadata } from "next";
 import {
   ArrowLeftIcon,
   BanknotesIcon,
@@ -8,6 +9,9 @@ import {
   ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
 import { BrandMark } from "@/components/marketing/ui";
+
+// Private page: keep it out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const PRODUCTS = [
   {

@@ -88,6 +88,10 @@ export const bn: Dictionary = {
   },
 
   home: {
+    meta: {
+      title: "CodeBlend — ওয়ার্ডপ্রেস, Shopify ও AI অটোমেশন সলিউশন",
+      description: "ওয়ার্ডপ্রেস ও WooCommerce ডেভেলপমেন্ট, Shopify স্টোর ও অ্যাপ এবং ই-কমার্সের জন্য AI অটোমেশন — সাথে আমাদের নিজস্ব ফ্রড প্রতিরোধ ও পেমেন্ট টুল।",
+    },
     hero: {
       badge: "ওয়ার্ডপ্রেস · Shopify · AI অটোমেশন",
       titleA: "আপনার অনলাইন স্টোর",
@@ -419,8 +423,8 @@ export const bn: Dictionary = {
 
   features: {
     meta: {
-      title: "প্রোডাক্ট ফিচার — CodeBlend",
-      description: "RevenuePro, CodePay ও Expense Tracker-এর বিস্তারিত ফিচার।",
+      title: "ফিচার — RevenuePro, CodePay ও Expense Tracker | CodeBlend",
+      description: "কুরিয়ার ফ্রড চেক, OTP ভেরিফিকেশন, অটো-ভেরিফাইড MFS পেমেন্ট এবং স্বয়ংক্রিয় ক্যাশফ্লো ট্র্যাকিং — RevenuePro, CodePay ও Expense Tracker-এর সব ফিচার।",
     },
     hero: {
       eyebrow: "প্রোডাক্ট ফিচার",
@@ -478,8 +482,8 @@ export const bn: Dictionary = {
 
   pricing: {
     meta: {
-      title: "প্রাইসিং — CodeBlend",
-      description: "RevenuePro, CodePay ও Expense Tracker-এর সহজ ও স্বচ্ছ প্রাইসিং।",
+      title: "প্রাইসিং — RevenuePro, CodePay ও Expense Tracker | CodeBlend",
+      description: "RevenuePro ফ্রড প্রোটেকশন, CodePay পেমেন্ট গেটওয়ে ও Expense Tracker-এর মাসিক ও ত্রৈমাসিক প্ল্যান।",
     },
     eyebrow: "সহজ ও স্বচ্ছ প্রাইসিং",
     title: "প্রতিটি ধাপের জন্য প্ল্যান",
@@ -580,6 +584,10 @@ export const bn: Dictionary = {
   },
 
   revenuepro: {
+    meta: {
+      title: "RevenuePro — WooCommerce ফ্রড প্রতিরোধ ও অর্ডার অটোমেশন | CodeBlend",
+      description: "কুরিয়ার-ভিত্তিক ফ্রড ডিটেকশন, OTP ভেরিফিকেশন, পার্শিয়াল পেমেন্ট, কার্ট রিকভারি এবং WooCommerce-এর জন্য কুরিয়ার অটো-বুকিং।",
+    },
     hero: {
       badge: "WooCommerce প্রোটেকশন সুইট",
       title: "আপনার WooCommerce সেল সুরক্ষিত করুন",
@@ -687,6 +695,10 @@ export const bn: Dictionary = {
   },
 
   codepay: {
+    meta: {
+      title: "CodePay — ০% কমিশনে MFS পেমেন্ট গেটওয়ে | CodeBlend",
+      description: "বিকাশ, নগদ, রকেট, উপায় ও ব্যাংক ট্রান্সফারে সরাসরি নিজের ওয়ালেটে পেমেন্ট নিন — স্বয়ংক্রিয় TrxID ভেরিফিকেশনসহ।",
+    },
     hero: {
       badge: "MFS পেমেন্ট গেটওয়ে",
       title: "সরাসরি MFS পেমেন্ট নিন",
@@ -755,6 +767,10 @@ export const bn: Dictionary = {
   },
 
   expense: {
+    meta: {
+      title: "Expense Tracker — স্বয়ংক্রিয় ক্যাশফ্লো হিসাব | CodeBlend",
+      description: "বিকাশ, নগদ ও রকেটের SMS থেকে লাইভ ক্যাশফ্লো ড্যাশবোর্ড — BDT/USD ভিউ ও এক্সপোর্টসহ।",
+    },
     hero: {
       badge: "ক্যাশফ্লো লেজার অটোমেশন",
       title: "ব্যক্তিগত ও ব্যবসায়িক",
@@ -807,6 +823,10 @@ export const bn: Dictionary = {
   },
 
   fraud: {
+    meta: {
+      title: "ফ্রি কুরিয়ার ফ্রড চেক | CodeBlend",
+      description: "অর্ডার পাঠানোর আগে Steadfast, Pathao, RedX সহ বিভিন্ন কুরিয়ারে যেকোনো বাংলাদেশি মোবাইল নম্বরের ডেলিভারি হিস্ট্রি যাচাই করুন।",
+    },
     title: "কুরিয়ার ফ্রড চেক",
     subtitle: "পণ্য পাঠানোর আগে যেকোনো মোবাইল নম্বরের ডেলিভারি হিস্ট্রি প্রধান কুরিয়ারগুলোতে যাচাই করুন।",
     successRate: "সাকসেস রেট",

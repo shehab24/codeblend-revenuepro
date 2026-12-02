@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { getI18n, localeAlternates } from "@/lib/i18n/server";
+import { getI18n, pageMetadata } from "@/lib/i18n/server";
 import { FraudCheckClient } from "./FraudCheckClient";
 
 export async function generateMetadata(props: PageProps<"/[lang]/fraud-check">): Promise<Metadata> {
-  return {
-    title: "Courier Fraud Check — CodeBlend",
-    description: "Check a Bangladeshi mobile number's delivery history across Steadfast, Pathao, RedX and more.",
-    alternates: localeAlternates((await props.params).lang, "/fraud-check"),
-  };
+  const { lang } = await props.params;
+  const { t } = await getI18n(lang);
+  return pageMetadata(lang, "/fraud-check", t.fraud.meta.title, t.fraud.meta.description);
 }
 
 export default async function FraudCheckPage(props: PageProps<"/[lang]/fraud-check">) {

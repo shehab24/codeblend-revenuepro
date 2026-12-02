@@ -4,6 +4,7 @@ import { PayClient } from "./PayClient";
 export const metadata = {
   title: "Secure CodePay Payment Checkout | CodeBlend",
   description: "Complete your manual payment securely using our automated SMS verification system.",
+  robots: { index: false, follow: false },
 };
 
 export default function PayPage() {

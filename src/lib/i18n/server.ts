@@ -22,3 +22,31 @@ export function localeAlternates(lang: string, path: string): Metadata["alternat
   languages["x-default"] = `/en${path}`;
   return { canonical: `/${resolveLocale(lang)}${path}`, languages };
 }
+
+const OG_LOCALE: Record<Locale, string> = { en: "en_US", bn: "bn_BD" };
+
+// Full metadata for a marketing page: title, description, canonical +
+// hreflang, and Open Graph / Twitter tags for link previews. The share image
+// is rendered by app/[lang]/opengraph-image.tsx.
+export function pageMetadata(lang: string, path: string, title: string, description: string): Metadata {
+  const locale = resolveLocale(lang);
+  // A page's own openGraph block replaces the inherited file-based image, so
+  // point every page at the shared one explicitly.
+  const image = { url: `/${locale}/opengraph-image`, width: 1200, height: 630, alt: "CodeBlend — WordPress, Shopify & AI Automation" };
+  return {
+    title,
+    description,
+    alternates: localeAlternates(locale, path),
+    openGraph: {
+      type: "website",
+      siteName: "CodeBlend",
+      url: `/${locale}${path}`,
+      title,
+      description,
+      locale: OG_LOCALE[locale],
+      alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}

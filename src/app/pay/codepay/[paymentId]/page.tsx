@@ -12,6 +12,7 @@ interface PageProps {
 
 export const metadata = {
   title: "CodePay Secure Checkout | CodeBlend",
+  robots: { index: false, follow: false },
 };
 
 export default async function CodePayCheckoutPage({ params }: PageProps) {

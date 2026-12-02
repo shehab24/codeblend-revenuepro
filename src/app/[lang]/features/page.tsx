@@ -4,12 +4,12 @@ import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { CtaBand } from "@/components/marketing/Blocks";
 import { BTN, Container, IconBadge, SectionHeading, PRODUCT_TONE, TONES } from "@/components/marketing/ui";
 import { PRODUCT_HREF, PRODUCT_ICONS, PRODUCT_KEYS } from "@/components/marketing/icons";
-import { getI18n, localeAlternates } from "@/lib/i18n/server";
+import { getI18n, pageMetadata } from "@/lib/i18n/server";
 
 export async function generateMetadata(props: PageProps<"/[lang]/features">): Promise<Metadata> {
   const { lang } = await props.params;
   const { t } = await getI18n(lang);
-  return { title: t.features.meta.title, description: t.features.meta.description, alternates: localeAlternates(lang, "/features") };
+  return pageMetadata(lang, "/features", t.features.meta.title, t.features.meta.description);
 }
 
 export default async function FeaturesPage(props: PageProps<"/[lang]/features">) {
