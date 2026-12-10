@@ -54,20 +54,20 @@ export default async function Home(props: PageProps<"/[lang]">) {
     testimonials,
     ticker: [...pricing.offers.map((o) => o.name), ...h.hero.trust],
     landing: pricing.offers.find((o) => o.id === "landing-page"),
-    // /en defaults to version B (old version A still previewable at /en?hero=a).
-    // /bn keeps version A until its own redesign.
-    variant: heroParam === "a" || (locale !== "en" && heroParam !== "b") ? ("a" as const) : ("b" as const),
+    // Version B is the default on /en and /bn (old version A at ?hero=a).
+    variant: heroParam === "a" ? ("a" as const) : ("b" as const),
   };
 
-  if (locale === "en" && heroProps.variant === "b") {
-    // Version B (the /en default): numanwebs-style order with our content.
+  if (heroProps.variant === "b") {
+    // Version B (the default on both languages): numanwebs-style order.
+    // /bn shows its Bangladeshi client logos; /en does not.
     return (
       <div className="w-full overflow-x-clip bg-white text-ink">
         <Hero {...heroProps} />
         <Film h={h} />
         <HowItWorks h={h} />
         <Services h={h} pricing={pricing} />
-        <Work h={h} logos={false} />
+        <Work h={h} logos={locale === "bn"} />
         <Pricing h={h} pricing={pricing} />
         <Automation h={h} offer={pricing.offers.find((o) => o.id === "ai-automation")} from={pricing.from} />
         <CaseStudies h={h} items={CASE_STUDIES[locale]} />
@@ -99,7 +99,7 @@ export default async function Home(props: PageProps<"/[lang]">) {
     );
   }
 
-  // Bangla: rebuilt product-first in Phase 3; same sections for now.
+  // Version A on /bn (?hero=a): the previous section order.
   return (
     <div className="w-full overflow-x-clip bg-white text-ink">
       <Hero {...heroProps} />
