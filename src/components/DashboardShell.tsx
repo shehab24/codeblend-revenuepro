@@ -9,6 +9,8 @@ import {
   ArrowTopRightOnSquareIcon,
   Bars3Icon,
   BuildingStorefrontIcon,
+  ChatBubbleBottomCenterTextIcon,
+  NewspaperIcon,
   ChartPieIcon,
   ChatBubbleLeftRightIcon,
   ChevronDoubleLeftIcon,
@@ -59,6 +61,13 @@ const adminSections: NavSection[] = [
       { href: "/dashboard/admin/fraud-stats", label: "Fraud Statistics", icon: ShieldCheckIcon },
       { href: "/dashboard/admin/search", label: "Search Number", icon: MagnifyingGlassIcon },
       { href: "/dashboard/admin/showcase", label: "Showcase Customers", icon: BuildingStorefrontIcon },
+    ],
+  },
+  {
+    section: "Website",
+    links: [
+      { href: "/dashboard/admin/blog", label: "Blog Posts", icon: NewspaperIcon },
+      { href: "/dashboard/admin/testimonials", label: "Testimonials", icon: ChatBubbleBottomCenterTextIcon },
     ],
   },
   {

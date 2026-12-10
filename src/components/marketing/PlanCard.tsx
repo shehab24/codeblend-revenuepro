@@ -58,21 +58,21 @@ export function PlanCard({
     <div
       className={`cb-reveal relative flex flex-col rounded-3xl p-8 transition-all duration-300 ${
         dark
-          ? "cb-gradient-border bg-slate-950 text-white shadow-[0_30px_80px_-30px_rgb(15_23_42/0.6)] md:-translate-y-4"
+          ? "cb-gradient-border bg-brand-900 text-white shadow-[0_30px_80px_-30px_rgb(15_23_42/0.6)] md:-translate-y-4"
           : CARD
       }`}
     >
       {dark && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-          <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-500/20 blur-3xl" />
         </div>
       )}
 
       <div className="relative flex items-center justify-between gap-3">
-        <h3 className={`text-lg font-semibold tracking-tight ${dark ? "text-white" : "text-slate-950"}`}>{copy.name}</h3>
+        <h3 className={`text-lg font-semibold tracking-tight ${dark ? "text-white" : "text-ink"}`}>{copy.name}</h3>
         <span
           className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-            dark ? "bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/30" : `${TONES[tone].soft} ${TONES[tone].text} ring-1 ${TONES[tone].softRing}`
+            dark ? "bg-brand-400/10 text-brand-300 ring-1 ring-brand-400/30" : `${TONES[tone].soft} ${TONES[tone].text} ring-1 ${TONES[tone].softRing}`
           }`}
         >
           {dark ? t.popular : copy.badge}
@@ -81,7 +81,7 @@ export function PlanCard({
       <p className={`relative mt-2 text-sm leading-relaxed ${dark ? "text-slate-400" : "text-slate-500"}`}>{copy.desc}</p>
 
       <div className="relative mt-6 flex items-baseline gap-1.5">
-        <span className={`text-5xl font-semibold tracking-[-0.04em] ${dark ? "text-white" : "text-slate-950"}`}>{price ?? t.free}</span>
+        <span className={`text-5xl font-semibold tracking-[-0.04em] ${dark ? "text-white" : "text-ink"}`}>{price ?? t.free}</span>
         <span className={`text-sm ${dark ? "text-slate-400" : "text-slate-500"}`}>{t.periods[plan.period]}</span>
       </div>
 

@@ -1,4 +1,4 @@
-import { Anek_Bangla, Noto_Sans_Bengali } from "next/font/google";
+import { Anek_Bangla, Noto_Sans_Bengali, Schibsted_Grotesk } from "next/font/google";
 import { MarketingNavbar } from "@/components/MarketingNavbar";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { LocaleProvider } from "@/components/marketing/LocaleProvider";
@@ -21,6 +21,13 @@ const notoBengali = Noto_Sans_Bengali({
 const anekBangla = Anek_Bangla({
   variable: "--font-bangla-display",
   subsets: ["bengali"],
+});
+
+// Display face for Latin headings (DESIGN.md §3). Italic is the one emphasized word.
+const schibsted = Schibsted_Grotesk({
+  variable: "--font-schibsted",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 // Tells search engines who runs the site (shown in knowledge panels / rich results).
@@ -54,13 +61,13 @@ export default async function MarketingLayout({ children, params }: LayoutProps<
     <LocaleProvider locale={locale} common={t.common}>
       <div
         lang={locale}
-        className={`${notoBengali.variable} ${anekBangla.variable} min-h-screen bg-white text-slate-900 antialiased overflow-x-hidden`}
+        className={`${notoBengali.variable} ${anekBangla.variable} ${schibsted.variable} min-h-screen bg-white text-slate-900 antialiased overflow-x-clip`}
         // Geist covers Latin; Bengali glyphs fall back to Noto Sans Bengali.
         style={{ fontFamily: "var(--font-geist-sans), var(--font-bangla), ui-sans-serif, system-ui, sans-serif" }}
       >
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_LD) }} />
         <MarketingNavbar locale={locale} />
-        <main className="overflow-x-hidden">{children}</main>
+        <main className="overflow-x-clip">{children}</main>
         <MarketingFooter locale={locale} />
       </div>
     </LocaleProvider>

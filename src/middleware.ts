@@ -1,6 +1,6 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
-import { BANGLA_COUNTRIES, DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, isMarketingPath, type Locale } from "@/lib/i18n/config";
+import { BANGLA_COUNTRIES, DEFAULT_LOCALE, LOCALE_COOKIE, isBnOnlyPath, isLocale, isMarketingPath, type Locale } from "@/lib/i18n/config";
 
 // Locale for a visitor hitting an unprefixed marketing URL:
 // 1. their saved choice from the language switcher,
@@ -91,10 +91,18 @@ export default clerkMiddleware(async (auth, req) => {
       return NextResponse.redirect(url);
     }
 
-    // 4. Marketing pages live under /en and /bn; send unprefixed URLs to the right one.
+    // 4. Product pages are Bangla-only: the English site forwards to services.
+    if (pathname.startsWith("/en/") && isBnOnlyPath(pathname.slice(3))) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/en/services";
+      return NextResponse.redirect(url, 308);
+    }
+
+    // 5. Marketing pages live under /en and /bn; send unprefixed URLs to the right one.
     if (req.method === "GET" && isMarketingPath(pathname)) {
       const url = req.nextUrl.clone();
-      url.pathname = `/${preferredLocale(req)}${pathname === "/" ? "" : pathname}`;
+      const locale = isBnOnlyPath(pathname) ? "bn" : preferredLocale(req);
+      url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
       return NextResponse.redirect(url);
     }
   }

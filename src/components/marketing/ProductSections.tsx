@@ -46,7 +46,7 @@ export function ProductHero({
             <IconBadge tone={tone} solid><Icon className="h-5 w-5" /></IconBadge>
             <Eyebrow tone={tone}>{badge}</Eyebrow>
           </div>
-          <h1 className="mt-7 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-slate-950 text-balance sm:text-5xl md:text-[3.5rem]">
+          <h1 className="mt-7 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-ink text-balance sm:text-5xl md:text-[3.5rem]">
             {title} <span className="text-slate-400">{highlight}</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg lg:mx-0">{subtitle}</p>
@@ -108,7 +108,7 @@ export function FeatureRow({
           <span style={tagColor ? { backgroundColor: tagColor } : undefined} className={`h-1.5 w-1.5 rounded-full ${tagColor ? "" : TONES[tone].dot}`} />
           {tag}
         </span>
-        <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-slate-950 sm:text-4xl">{title}</h2>
+        <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-4xl">{title}</h2>
         <p className="text-base leading-relaxed text-slate-600">{desc}</p>
         <CheckList items={points} tone={tone} />
       </div>

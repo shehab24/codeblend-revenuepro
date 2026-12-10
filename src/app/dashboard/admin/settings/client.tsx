@@ -31,7 +31,7 @@ export function AdminSettingsClient({
   currentRevenueProLinks: PluginVersion[],
   currentApkLinks: PluginVersion[],
   paymentSettings: any,
-  pixelSettings: { pixelId: string; capiToken: string; testEventCode: string },
+  pixelSettings: { pixelId: string; capiToken: string; testEventCode: string; gtmId: string },
   tutorialSettings: { videoUrl: string; playlistUrl: string },
   reminderSettings: { enabled: string; days: string; subject: string; body: string },
   imagekitSettings: { publicKey: string; privateKey: string; urlEndpoint: string },
@@ -706,6 +706,24 @@ export function AdminSettingsClient({
                   name="FB_TEST_EVENT_CODE"
                   defaultValue={pixelSettings.testEventCode}
                   placeholder="TEST..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-5">
+              <h3 className="text-sm font-extrabold text-slate-900">Google Tag Manager</h3>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Loads GTM on every page. Add GA4, Google Ads and other tags inside GTM. Leave empty to disable.
+              </p>
+              <div className="mt-4 max-w-xs">
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Container ID</label>
+                <input
+                  type="text"
+                  name="GTM_CONTAINER_ID"
+                  defaultValue={pixelSettings.gtmId}
+                  placeholder="GTM-XXXXXXX"
+                  pattern="GTM-[A-Za-z0-9]+"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono"
                 />
               </div>

@@ -37,7 +37,17 @@ export const MARKETING_ROUTES = [
   "/revenuepro",
   "/codepay",
   "/expense-tracker",
+  "/contact",
+  "/blog",
 ] as const;
+
+// SaaS product pages. The products are built for Bangladeshi merchants, so
+// they exist on the Bangla site only; /en/<product> redirects to /en/services.
+export const BN_ONLY_ROUTES = ["/features", "/fraud-check", "/revenuepro", "/codepay", "/expense-tracker"] as const;
+
+export function isBnOnlyPath(path: string): boolean {
+  return BN_ONLY_ROUTES.some((r) => path === r || path.startsWith(`${r}/`));
+}
 
 export function isMarketingPath(pathname: string): boolean {
   return pathname === "/" || MARKETING_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));

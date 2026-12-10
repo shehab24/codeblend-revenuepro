@@ -32,7 +32,7 @@ import { BTN, CARD, CARD_DARK, CheckList, Container, Eyebrow, IconBadge, Section
 import { PILLAR_HREF, PILLAR_ICONS, PILLAR_KEYS, pillarFromSlug, type PillarKey } from "@/components/marketing/icons";
 import { getI18n, pageMetadata } from "@/lib/i18n/server";
 import { ServicePricingGrid } from "@/components/marketing/ServicePricing";
-import { getServicePricing } from "@/components/marketing/serviceOffers";
+import { getServicePricing, startingPrice } from "@/components/marketing/serviceOffers";
 import { localizeDigits } from "@/lib/i18n/config";
 
 // One icon per offering, in the same order as t.services.pillars[key].items.
@@ -67,7 +67,8 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
   const Icon = PILLAR_ICONS[pillar];
   const others = PILLAR_KEYS.filter((k) => k !== pillar);
   const pricing = getServicePricing(locale);
-  const offers = pricing?.offers.filter((o) => o.pillars.includes(pillar)) ?? [];
+  const offers = pricing.offers.filter((o) => o.pillars.includes(pillar));
+  const from = startingPrice(locale, pillar);
 
   return (
     <div className="overflow-x-hidden">
@@ -88,10 +89,17 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
                 <IconBadge tone={tone} solid><Icon className="h-5 w-5" /></IconBadge>
                 <Eyebrow tone={tone}>{p.tag}</Eyebrow>
               </div>
-              <h1 className="mt-7 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-slate-950 text-balance sm:text-5xl md:text-6xl">
+              <h1 className="mt-7 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-ink text-balance sm:text-5xl md:text-6xl">
                 {d.heroTitle} <span className="text-slate-400">{d.heroHighlight}</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{p.desc}</p>
+              {from && (
+                <a href="#packages" className="mt-6 inline-flex items-baseline gap-2 rounded-2xl bg-white px-4 py-2.5 ring-1 ring-line shadow-sm transition hover:ring-brand-300">
+                  <span className="text-sm text-muted">{pricing.from}</span>
+                  <span className="font-display text-2xl font-semibold text-ink">{from}</span>
+                  <span className="text-sm text-muted">· {pricing.quote}</span>
+                </a>
+              )}
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <LeadCTAButton serviceType={p.lead} className={BTN.primary}>
                   {p.cta} <ArrowRightIcon className="h-4 w-4" />
@@ -103,7 +111,7 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
               <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
                 {d.bullets.map((b) => (
                   <li key={b} className="flex items-center gap-1.5">
-                    <CheckCircleIcon className="h-4 w-4 text-emerald-500" /> {b}
+                    <CheckCircleIcon className="h-4 w-4 text-brand-500" /> {b}
                   </li>
                 ))}
               </ul>
@@ -128,7 +136,7 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
               return (
                 <div key={item.title} className="cb-reveal group bg-white p-8 transition hover:bg-slate-50/60">
                   <IconBadge tone={tone}><ItemIcon className="h-5 w-5" /></IconBadge>
-                  <h3 className="mt-6 text-lg font-semibold tracking-tight text-slate-950">{item.title}</h3>
+                  <h3 className="mt-6 text-lg font-semibold tracking-tight text-ink">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
                 </div>
               );
@@ -138,8 +146,8 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
       </Section>
 
       {/* ═══════════ PRICING (locales with prices only) ═══════════ */}
-      {pricing && offers.length > 0 && (
-        <Section id="pricing">
+      {offers.length > 0 && (
+        <Section id="packages">
           <ServicePricingGrid t={pricing} offers={offers} variant="detail" />
         </Section>
       )}
@@ -168,8 +176,8 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
       {/* ═══════════ INCLUDED + ENGAGEMENT ═══════════ */}
       <Section muted>
         <Container className="grid gap-6 lg:grid-cols-2">
-          <div className="cb-reveal relative overflow-hidden rounded-3xl bg-slate-950 p-8 text-white sm:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="cb-reveal relative overflow-hidden rounded-3xl bg-brand-900 p-8 text-white sm:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-500/20 blur-3xl" />
             <div className="relative">
               <Eyebrow dark>{labels.includedEyebrow}</Eyebrow>
               <h2 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">{labels.includedTitle}</h2>
@@ -177,7 +185,7 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
             </div>
           </div>
           <div className={`cb-reveal p-8 sm:p-10 ${CARD}`}>
-            <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{labels.engagementTitle}</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{labels.engagementTitle}</h2>
             <ul className="mt-8 divide-y divide-slate-100">
               {labels.engagements.map((e, i) => (
                 <li key={e.title} className="flex gap-5 py-5 first:pt-0 last:pb-0">
@@ -185,7 +193,7 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
                     {localizeDigits(i + 1, locale)}
                   </span>
                   <div>
-                    <h3 className="font-semibold text-slate-950">{e.title}</h3>
+                    <h3 className="font-semibold text-ink">{e.title}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-slate-600">{e.desc}</p>
                   </div>
                 </li>
@@ -220,18 +228,22 @@ export default async function ServiceDetailPage(props: PageProps<"/[lang]/servic
       {/* ═══════════ RELATED ═══════════ */}
       <Section>
         <Container>
-          <h2 className="mb-8 text-2xl font-semibold tracking-tight text-slate-950">{labels.relatedTitle}</h2>
+          <h2 className="mb-8 text-2xl font-semibold tracking-tight text-ink">{labels.relatedTitle}</h2>
           <div className="grid gap-5 md:grid-cols-2">
             {others.map((key) => {
               const OtherIcon = PILLAR_ICONS[key];
+              const otherFrom = startingPrice(locale, key);
               return (
                 <Link key={key} href={PILLAR_HREF[key]} className={`cb-reveal group flex items-center gap-5 p-6 transition hover:-translate-y-0.5 hover:shadow-lg ${CARD}`}>
                   <IconBadge tone={PILLAR_TONE[key]} size="lg"><OtherIcon className="h-6 w-6" /></IconBadge>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-slate-950">{t.services.pillars[key].tag}</h3>
+                    <h3 className="flex flex-wrap items-baseline gap-x-2 font-semibold text-ink">
+                      {t.services.pillars[key].tag}
+                      {otherFrom && <span className="text-sm font-medium text-muted">{pricing.from} <span className="font-semibold text-brand-700">{otherFrom}</span></span>}
+                    </h3>
                     <p className="mt-1 line-clamp-2 text-sm text-slate-600">{t.home.pillars.items[key].desc}</p>
                   </div>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-slate-200 transition group-hover:bg-slate-950 group-hover:text-white group-hover:ring-slate-950">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-slate-200 transition group-hover:bg-brand-900 group-hover:text-white group-hover:ring-slate-950">
                     <ArrowUpRightIcon className="h-4 w-4" />
                   </span>
                 </Link>

@@ -15,7 +15,7 @@ function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
 }
 
-export function LocaleSwitcher({ className = "" }: { className?: string }) {
+export function LocaleSwitcher({ className = "", dark = false }: { className?: string; dark?: boolean }) {
   const { locale, common } = useLocale();
   const pathname = usePathname();
 
@@ -23,7 +23,7 @@ export function LocaleSwitcher({ className = "" }: { className?: string }) {
     <div
       role="group"
       aria-label={common.switcher.label}
-      className={`inline-flex items-center rounded-full border border-slate-200 bg-white p-0.5 text-xs font-semibold shadow-sm ${className}`}
+      className={`inline-flex items-center rounded-full p-0.5 text-xs font-semibold ${dark ? "border border-white/10 bg-white/[0.04]" : "border border-slate-200 bg-white shadow-sm"} ${className}`}
     >
       {OPTIONS.map((opt) => {
         const active = locale === opt.value;
@@ -36,10 +36,10 @@ export function LocaleSwitcher({ className = "" }: { className?: string }) {
             title={common.switcher[opt.value]}
             onClick={() => rememberLocale(opt.value)}
             className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 transition-colors ${
-              active ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"
+              active ? (dark ? "bg-white/10 text-white" : "bg-brand-600 text-white") : dark ? "text-slate-400 hover:text-white" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <span className={active ? "text-emerald-300" : "text-slate-400"}>{opt.symbol}</span>
+            <span className={active ? "text-brand-200" : "text-slate-400"}>{opt.symbol}</span>
             {opt.short}
           </Link>
         );

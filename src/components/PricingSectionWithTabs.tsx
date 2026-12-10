@@ -41,7 +41,7 @@ export function PricingSectionWithTabs({
                   aria-selected={active}
                   onClick={() => setActiveTab(key)}
                   className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all cursor-pointer ${
-                    active ? "bg-slate-950 text-white shadow-sm" : "text-slate-600 hover:text-slate-950"
+                    active ? "bg-brand-900 text-white shadow-sm" : "text-slate-600 hover:text-ink"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -58,7 +58,7 @@ export function PricingSectionWithTabs({
 
         <p className="mt-6 text-center text-sm text-slate-600">
           {t.servicesNote}{" "}
-          <Link href="/services" className="font-semibold text-slate-950 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-950">
+          <Link href="/services" className="font-semibold text-ink underline decoration-slate-300 underline-offset-4 hover:decoration-slate-950">
             {t.servicesLink} →
           </Link>
         </p>

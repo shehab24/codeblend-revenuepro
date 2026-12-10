@@ -5,14 +5,15 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDownIcon, XMarkIcon, Bars3Icon } from "@heroicons/react/24/outline";
 import { useLocale } from "./marketing/LocaleProvider";
+import { LeadCTAButton } from "./LeadPopup";
 import { LocaleSwitcher } from "./marketing/LocaleSwitcher";
-import { BrandMark, IconBadge, PILLAR_TONE, PRODUCT_TONE } from "./marketing/ui";
+import { IconBadge, Logo, PILLAR_TONE, PRODUCT_TONE } from "./marketing/ui";
 import { PILLAR_HREF, PILLAR_ICONS, PILLAR_KEYS, PRODUCT_HREF, PRODUCT_ICONS, PRODUCT_KEYS } from "./marketing/icons";
 
 type Section = "services" | "products" | null;
 
 export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const { common: c } = useLocale();
+  const { common: c, locale } = useLocale();
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState<Section>(null);
   const [mounted, setMounted] = useState(false);
@@ -52,7 +53,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
       onClick={() => toggle(s)}
       aria-expanded={section === s}
       className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-[15px] font-semibold transition-colors cursor-pointer ${
-        section === s ? "bg-slate-50 text-slate-900" : "text-slate-700 hover:bg-slate-50"
+        section === s ? "bg-brand-50 text-ink" : "text-slate-700 hover:bg-slate-50"
       }`}
     >
       {label}
@@ -80,11 +81,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <Link href="/" onClick={close} className="flex items-center gap-2.5">
-            <BrandMark size={36} />
-            <span>
-              <span className="block text-base font-bold leading-tight text-slate-900">CodeBlend</span>
-              <span className="block text-[11px] leading-tight text-slate-400">{c.brandTagline}</span>
-            </span>
+            <Logo size={32} />
           </Link>
           <button
             onClick={close}
@@ -114,8 +111,8 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
             </div>
           )}
 
-          {groupButton("products", c.nav.products)}
-          {section === "products" && (
+          {locale === "bn" && groupButton("products", c.nav.products)}
+          {locale === "bn" && section === "products" && (
             <div className="mb-2 space-y-1 px-2 pt-1">
               {PRODUCT_KEYS.map((key) => {
                 const Icon = PRODUCT_ICONS[key];
@@ -134,7 +131,10 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
 
           {[
             { href: "/pricing", label: c.nav.pricing },
-            { href: "/fraud-check", label: c.nav.fraudCheck },
+            { href: "/blog", label: c.nav.blog },
+            { href: "/contact", label: c.nav.contact },
+            // Bangladesh-only tool: Bangla site only.
+            ...(locale === "bn" ? [{ href: "/fraud-check", label: c.nav.fraudCheck }] : []),
           ].map((link) => (
             <Link
               key={link.href}
@@ -147,18 +147,45 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
           ))}
         </nav>
 
-        <div className="space-y-4 border-t border-slate-100 p-5">
+        <div className="space-y-3 border-t border-slate-100 p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">{c.switcher.label}</span>
             <LocaleSwitcher />
           </div>
-          <Link
-            href={isLoggedIn ? "/dashboard" : "/sign-in"}
-            onClick={close}
-            className="block w-full rounded-2xl bg-slate-900 py-3.5 text-center text-sm font-bold text-white hover:bg-slate-800"
-          >
-            {isLoggedIn ? c.nav.dashboard : c.nav.getStarted} →
-          </Link>
+          {isLoggedIn ? (
+            <Link
+              href="/dashboard"
+              onClick={close}
+              className="block w-full rounded-full bg-brand-600 py-3.5 text-center text-sm font-bold text-white hover:bg-brand-700"
+            >
+              {c.nav.dashboard} →
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                onClick={close}
+                className="block w-full rounded-full bg-white py-3.5 text-center text-sm font-bold text-ink ring-1 ring-brand-900/15 hover:ring-brand-500"
+              >
+                {c.nav.login}
+              </Link>
+              {locale === "en" ? (
+                <div onClick={close}>
+                  <LeadCTAButton serviceType="Free Consultation" bookCall className="block w-full rounded-full bg-brand-600 py-3.5 text-center text-sm font-bold text-white hover:bg-brand-700 cursor-pointer">
+                    {c.nav.bookCall} →
+                  </LeadCTAButton>
+                </div>
+              ) : (
+                <Link
+                  href="/sign-up"
+                  onClick={close}
+                  className="block w-full rounded-full bg-brand-600 py-3.5 text-center text-sm font-bold text-white hover:bg-brand-700"
+                >
+                  {c.nav.getStarted} →
+                </Link>
+              )}
+            </>
+          )}
         </div>
       </div>
     </>
@@ -168,7 +195,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
     <div className="flex items-center gap-2 lg:hidden">
       <button
         onClick={() => setOpen(true)}
-        className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer"
+        className="flex h-10 w-10 items-center justify-center rounded-xl text-ink hover:bg-brand-50 cursor-pointer"
         aria-label={c.nav.openMenu}
       >
         <Bars3Icon className="h-6 w-6" />

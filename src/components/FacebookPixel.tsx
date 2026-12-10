@@ -7,12 +7,14 @@ declare global {
   interface Window {
     fbq: any;
     _fbq: any;
+    dataLayer?: Record<string, unknown>[];
   }
 }
 
 /**
- * Loads the Facebook Pixel script dynamically based on admin-configured settings.
- * Fires PageView on every route change.
+ * Loads the Facebook Pixel and Google Tag Manager from admin-configured
+ * settings (Admin → Settings → Analytics). Fires a Pixel PageView on every
+ * route change; GA4 in GTM tracks route changes via its history trigger.
  */
 export function FacebookPixel() {
   const [pixelId, setPixelId] = useState<string | null>(null);
@@ -23,6 +25,7 @@ export function FacebookPixel() {
     fetch("/api/v1/pixel-config")
       .then((res) => res.json())
       .then((data) => {
+        if (data.gtmId) initGtm(data.gtmId);
         if (data.pixelId) {
           setPixelId(data.pixelId);
           initPixel(data.pixelId);
@@ -42,6 +45,23 @@ export function FacebookPixel() {
 
   return null;
 }
+
+function initGtm(gtmId: string) {
+  if (typeof window === "undefined" || document.getElementById("gtm-script")) return;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const script = document.createElement("script");
+  script.id = "gtm-script";
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+  document.head.appendChild(script);
+}
+
+// Pixel event name -> GA4 recommended event name pushed to the GTM dataLayer.
+const GTM_EVENTS: Record<string, string> = {
+  Lead: "generate_lead",
+  Schedule: "book_call",
+};
 
 function initPixel(pixelId: string) {
   if (typeof window === "undefined") return;
@@ -79,7 +99,11 @@ function initPixel(pixelId: string) {
  * Use this after form submissions, button clicks, etc.
  */
 export function trackFBEvent(eventName: string, params?: Record<string, any>) {
-  if (typeof window !== "undefined" && typeof window.fbq === "function") {
+  if (typeof window === "undefined") return;
+  if (typeof window.fbq === "function") {
     window.fbq("track", eventName, params);
   }
+  // Same conversion for GTM (GA4, Google Ads, ...). Harmless if GTM isn't set up.
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: GTM_EVENTS[eventName] ?? eventName, ...params });
 }

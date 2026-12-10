@@ -53,3 +53,6 @@ FEATURES.md
 .antigravityrules
 # compiled unit tests
 /.test-dist
+.taste-skill/
+.impeccable/review/
+.impeccable/mocks/

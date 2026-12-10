@@ -29,7 +29,7 @@ function calendlySrc({ name, email, phone }: Contact) {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/10";
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/10";
 
 export function LeadCTAButton({
   children,
@@ -123,7 +123,7 @@ export function LeadCTAButton({
 
   const modal = isOpen ? (
     <>
-      <div onClick={handleClose} className="fixed inset-0 z-[99998] bg-slate-900/60 backdrop-blur-sm" />
+      <div onClick={handleClose} className="fixed inset-0 z-[99998] bg-brand-900/60 backdrop-blur-sm" />
 
       <div className="pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center p-4">
         <div
@@ -146,11 +146,11 @@ export function LeadCTAButton({
               <div>
                 <div className="mb-4 pl-2 pr-10 pt-2">
                   {scheduled ? (
-                    <div className="flex items-start gap-3 rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-100">
-                      <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" strokeWidth={2.5} />
+                    <div className="flex items-start gap-3 rounded-2xl bg-brand-50 px-4 py-3 ring-1 ring-brand-100">
+                      <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2.5} />
                       <div>
-                        <p className="text-sm font-semibold text-emerald-900">{t.scheduledTitle}</p>
-                        <p className="text-xs text-emerald-800/80">{t.scheduledBody}</p>
+                        <p className="text-sm font-semibold text-brand-900">{t.scheduledTitle}</p>
+                        <p className="text-xs text-brand-800/80">{t.scheduledBody}</p>
                       </div>
                     </div>
                   ) : (
@@ -168,7 +168,7 @@ export function LeadCTAButton({
               </div>
             ) : status === "success" ? (
               <div className="py-4 text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-600">
                   <CheckIcon className="h-8 w-8" strokeWidth={2.5} />
                 </div>
                 <h3 className="mb-3 text-xl font-bold text-slate-900">{t.successTitle}</h3>
@@ -178,7 +178,7 @@ export function LeadCTAButton({
                 </p>
                 <Link
                   href="/sign-in"
-                  className="mb-3 block w-full rounded-xl bg-emerald-600 py-3.5 text-center text-sm font-bold text-white hover:bg-emerald-700"
+                  className="mb-3 block w-full rounded-xl bg-brand-600 py-3.5 text-center text-sm font-bold text-white hover:bg-brand-600"
                 >
                   {t.signIn}
                 </Link>
@@ -196,9 +196,9 @@ export function LeadCTAButton({
                   <p className="mt-1.5 text-sm text-slate-500">{bookCall ? t.bookSubtitle : t.subtitle}</p>
                 </div>
 
-                <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2.5">
-                  <ClipboardDocumentCheckIcon className="h-4 w-4 text-emerald-600" />
-                  <span className="text-xs font-semibold text-emerald-800">
+                <div className="mb-5 flex items-center gap-2 rounded-xl border border-brand-100 bg-brand-50 px-4 py-2.5">
+                  <ClipboardDocumentCheckIcon className="h-4 w-4 text-brand-600" />
+                  <span className="text-xs font-semibold text-brand-800">
                     {t.service}: {serviceType}
                   </span>
                 </div>
@@ -248,7 +248,7 @@ export function LeadCTAButton({
                   <button
                     type="submit"
                     disabled={status === "loading"}
-                    className="w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
+                    className="w-full rounded-xl bg-brand-900 py-3.5 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
                   >
                     {status === "loading" ? t.submitting : bookCall ? t.bookSubmit : t.submit}
                   </button>

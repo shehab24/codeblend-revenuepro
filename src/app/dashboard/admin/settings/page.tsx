@@ -27,6 +27,7 @@ export default async function AdminSettingsPage() {
     fbPixelId,
     fbCapiToken,
     fbTestEventCode,
+    gtmContainerId,
     tutorialVideoUrl,
     tutorialPlaylistUrl,
     reminderEnabled,
@@ -57,6 +58,7 @@ export default async function AdminSettingsPage() {
     prisma.setting.findUnique({ where: { key: "FB_PIXEL_ID" } }),
     prisma.setting.findUnique({ where: { key: "FB_CAPI_TOKEN" } }),
     prisma.setting.findUnique({ where: { key: "FB_TEST_EVENT_CODE" } }),
+    prisma.setting.findUnique({ where: { key: "GTM_CONTAINER_ID" } }),
     prisma.setting.findUnique({ where: { key: "TUTORIAL_VIDEO_URL" } }),
     prisma.setting.findUnique({ where: { key: "TUTORIAL_PLAYLIST_URL" } }),
     prisma.setting.findUnique({ where: { key: "INACTIVE_REMINDER_ENABLED" } }),
@@ -131,6 +133,7 @@ export default async function AdminSettingsPage() {
     pixelId: fbPixelId?.value || "",
     capiToken: fbCapiToken?.value || "",
     testEventCode: fbTestEventCode?.value || "",
+    gtmId: gtmContainerId?.value || "",
   };
 
   const tutorialSettings = {

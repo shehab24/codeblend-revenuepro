@@ -2,12 +2,19 @@ export const en = {
   common: {
     brandTagline: "Digital Solutions",
     nav: {
+      work: "Work",
+      about: "About",
+      quote: "Get a free quote",
       services: "Services",
       products: "Products",
       features: "Features",
       pricing: "Pricing",
       fraudCheck: "Fraud Check",
+      blog: "Blog",
+      contact: "Contact",
+      bookCall: "Book a call",
       getStarted: "Get Started",
+      login: "Log in",
       dashboard: "Dashboard",
       menu: "Menu",
       openMenu: "Open menu",
@@ -31,7 +38,7 @@ export const en = {
     },
     footer: {
       about:
-        "A product and development studio for e-commerce brands. We build on WordPress and Shopify, automate operations with AI, and ship our own tools for fraud prevention and payments.",
+        "A web development and AI automation studio. We build fast WordPress and Shopify sites, landing pages and custom apps, and automate the busywork with AI.",
       services: "Services",
       products: "Products",
       company: "Company",
@@ -40,15 +47,21 @@ export const en = {
       rights: "All rights reserved.",
       privacy: "Privacy Policy",
       terms: "Terms of Service",
+      connect: "Connect",
+      aboutUs: "About",
+      faq: "FAQ",
+      worldwide: "Working with clients worldwide",
+      tagline: "Websites and AI automation that grow your business.",
     },
     lead: {
       title: "Let's talk about your project",
-      subtitle: "Tell us what you need and we'll get back to you within one business day.",
+      subtitle: "Tell us what you need and we'll get back to you within 24 hours.",
       service: "Service",
       name: "Full name",
       namePlaceholder: "Your full name",
       email: "Email",
       phone: "Phone / WhatsApp",
+      phonePlaceholder: "With country code",
       website: "Website URL",
       message: "Message",
       messagePlaceholder: "Briefly describe what you want to build or automate",
@@ -73,7 +86,7 @@ export const en = {
       desc: "Talk directly to the people who will build your project.",
       whatsapp: "Chat on WhatsApp",
       email: "Email us",
-      reply: "Usually replies within an hour",
+      reply: "Replies within 24 hours",
     },
     cta: {
       startProject: "Start a project",
@@ -87,41 +100,142 @@ export const en = {
 
   home: {
     meta: {
-      title: "CodeBlend — WordPress, Shopify & AI Automation Solutions",
-      description: "WordPress & WooCommerce development, Shopify stores and apps, and AI automation for e-commerce — plus our own fraud prevention and payment tools.",
+      title: "CodeBlend — Websites, Shopify Stores & AI Automation for Growing Businesses",
+      description: "We design and build WordPress and Shopify websites, high-converting landing pages and AI automation for businesses worldwide — with fixed prices and support after launch.",
     },
     hero: {
-      badge: "WordPress · Shopify · AI Automation",
-      titleA: "We build, automate &",
-      titleB: "scale your online store",
+      // TODO(owner): confirm how many new projects you take each month.
+      available: "Taking 3 new projects this month",
+      // Headline reads: titleA + em (green italic) + titleB.
+      titleA: "Fast websites that",
+      em: "grow",
+      titleB: "your business",
       subtitle:
-        "CodeBlend designs and develops WordPress and Shopify stores, connects them with AI-powered automation, and keeps them running — so you can focus on selling.",
-      primary: "Start a project",
-      secondary: "Explore services",
-      trust: ["Fixed-price quotes", "Local & global payments", "Ongoing support"],
+        "WordPress, Shopify and Next.js sites, landing pages and AI automation, built by a senior team. Fixed price, fixed timeline, and we stay after launch.",
+      primary: "Get a free quote",
+      secondary: "See pricing",
+      reply: "Fixed quote within 24 hours · No obligation",
+      // TODO(owner): confirm the number of countries.
+      proof: ["Clients in 6 countries", "You own all the code"],
+      trust: ["Fixed-price quotes", "90+ PageSpeed guarantee", "30 days of free fixes"],
+      rating: "{avg} from {count} client reviews",
+      // Hero version B (preview at /en?hero=b).
+      b: {
+        titleA: "Websites that sell, live in",
+        em: "7 days",
+        titleB: "",
+        // {price} comes from the landing-page package in serviceOffers.ts.
+        subtitle: "WordPress, Shopify and landing pages built by a senior team, at a fixed price starting at {price}.",
+        primary: "Get a quote in 24 hours",
+        // TODO(owner): confirm your working days and hours.
+        reply: "We reply within 24 hours · Mon–Sat",
+        // TODO(owner): confirm the number of websites launched.
+        launched: "50+ websites launched",
+      },
+      // Hero version B: the problems a buyer arrives with, and what we do about each.
+      problems: [
+        { problem: "Your site is slow and visitors leave", fix: "We make it load in under 2 seconds", href: "/services/wordpress" },
+        { problem: "Ads get clicks but no enquiries", fix: "A landing page built to turn clicks into leads", href: "/pricing" },
+        { problem: "Leads wait hours for a reply", fix: "AI answers and follows up in minutes", href: "/services/ai-automation" },
+      ],
+      build: {
+        title: "Landing page build",
+        status: "On schedule",
+        steps: [
+          { day: "Day 1", label: "Brief and fixed quote" },
+          { day: "Day 2–3", label: "Design you approve" },
+          { day: "Day 4–6", label: "Build and speed tuning" },
+          { day: "Day 7", label: "Live on your domain" },
+        ],
+        // Index of the step shown as "in progress".
+        current: 2,
+        footer: "Typical agency: 6–8 weeks",
+      },
+    },
+    about: {
+      eyebrow: "Who we are",
+      // **text** is highlighted.
+      statement: "We're a **small team** of developers and designers. We build **websites and AI automation** that run real businesses, and we **stay after launch**.",
+    },
+    film: {
+      eyebrow: "The film",
+      title: "From brief to live website.",
+      highlight: "In 7 days.",
+      caption: "A short look at how we plan, build and launch your site.",
+      cover: "See how we build in 42 seconds",
+    },
+    how: {
+      eyebrow: "How it works",
+      title: "From brief to live in",
+      highlight: "7 days.",
+      subtitle: "A clear, day-by-day process for landing pages. No endless back-and-forth.",
+      agency: "Typical agency",
+      agencyTime: "6–8 weeks",
+      us: "CodeBlend",
+      usTime: "7 days",
+      steps: [
+        { day: "Day 1", title: "Kickoff call", desc: "A free 30-minute call. We agree on goals, pages and content.", tag: "30-min call" },
+        { day: "Day 2", title: "Design", desc: "A custom design for your brand. You review it before we build.", tag: "Design preview" },
+        { day: "Day 3–4", title: "Build", desc: "Built on WordPress, Shopify or Next.js. Fast and fully responsive.", tag: "Staging link" },
+        { day: "Day 5–6", title: "Speed & SEO", desc: "90+ PageSpeed, on-page SEO, forms and tracking set up.", tag: "Speed report" },
+        { day: "Day 7", title: "Launch", desc: "Live on your domain, with a handover so you can edit it yourself.", tag: "You're live" },
+      ],
+      cta: "Start your 7-day launch",
+      note: "Full websites and stores get their own timeline in your quote.",
+    },
+    pricing: {
+      eyebrow: "Pricing",
+      title: "Pick a package.",
+      highlight: "We'll handle the rest.",
+      subtitle: "Fixed prices. Clear timelines. No agency fluff.",
+      compare: "Compare all prices",
+    },
+    automation: {
+      eyebrow: "AI automation",
+      title: "Every lead answered in minutes,",
+      highlight: "even at 2am.",
+      body: "AI agents and n8n workflows that reply to enquiries, qualify leads, update your CRM and follow up, so nothing slips through while you sleep.",
+      points: ["AI chatbots for your website, WhatsApp and Messenger", "Lead scoring and instant first replies", "CRM, Google Sheets and Slack updates", "Automatic follow-ups when a lead goes quiet"],
+      button: "Book an automation call",
+    },
+    caseStudy: {
+      eyebrow: "Latest case study",
+      read: "Read the case study",
+    },
+    faq: {
+      eyebrow: "FAQ",
+      title: "Questions,",
+      highlight: "answered.",
+      button: "Ask us anything",
+    },
+    contact: {
+      checks: ["Fixed price, no surprise invoices", "Custom design, not a template", "You own everything"],
+      formTitle: "Get a free quote",
     },
     flow: {
       title: "Live automation",
       status: "Running",
       steps: [
-        { label: "New order", detail: "Shopify / WooCommerce" },
-        { label: "AI fraud check", detail: "Delivery history scored" },
-        { label: "Courier booked", detail: "Steadfast · Pathao · RedX" },
-        { label: "Customer notified", detail: "WhatsApp + SMS" },
+        { label: "New lead", detail: "Website form · Facebook ad" },
+        { label: "AI qualifies it", detail: "Scores the lead and drafts a reply" },
+        { label: "CRM updated", detail: "HubSpot · Google Sheets" },
+        { label: "Follow-up sent", detail: "Email + WhatsApp" },
       ],
+      // TODO(owner): demo figure — confirm or change.
       footer: "Saved 3.5 hours of manual work today",
     },
     stats: [
+      // TODO(owner): confirm "50+" and the 90+ PageSpeed guarantee.
       { value: "50+", label: "Brands served" },
-      { value: "1M+", label: "Orders processed" },
-      { value: "99.9%", label: "Uptime" },
-      { value: "24/7", label: "Support" },
+      { value: "7 days", label: "Landing page delivery" },
+      { value: "90+", label: "PageSpeed score guaranteed" },
+      { value: "30 days", label: "Free fixes after launch" },
     ],
     pillars: {
       eyebrow: "What we do",
       title: "Three ways we grow",
       highlight: "your business",
-      subtitle: "Pick one or combine them — most clients start with a store and add automation as they scale.",
+      subtitle: "Pick one or combine them — most clients start with a website and add automation as they grow.",
       explore: "Explore",
       items: {
         wordpress: {
@@ -179,15 +293,38 @@ export const en = {
     why: {
       eyebrow: "Why CodeBlend",
       title: "A partner who understands",
-      highlight: "e-commerce",
+      highlight: "growing businesses",
       items: [
-        { title: "We run our own products", desc: "RevenuePro and CodePay process real orders every day, so we build with real-world experience." },
+        { title: "Engineers, not just designers", desc: "We build and run our own software that handles real orders every day, so your project gets production-grade engineering." },
         { title: "Local and global ready", desc: "bKash, Nagad and Bangladeshi couriers, or Stripe, PayPal and international shipping — we've done both." },
         { title: "Automation-first", desc: "Every project looks for manual work we can remove with AI or a well-built workflow." },
         { title: "Support that stays", desc: "Direct WhatsApp access to the people who built your system, not a ticket queue." },
       ],
     },
-    logos: "Trusted by growing e-commerce brands",
+    logos: "Trusted by growing businesses",
+    work: {
+      title: "Brands we've",
+      em: "built for",
+      subtitle: "Stores, landing pages and business sites, live and taking orders today.",
+      visit: "Visit site",
+    },
+    services: {
+      title: "What we build, and",
+      em: "what it costs",
+      subtitle: "Every project starts with a fixed quote. These are the starting prices.",
+      custom: "Custom quote",
+      all: "See all packages",
+      items: [
+        { title: "Landing pages", desc: "One page built to turn ad clicks into leads or sales.", offer: "landing-page", href: "/pricing" },
+        { title: "WordPress & WooCommerce", desc: "Business sites and stores you can edit yourself.", offer: "website", href: "/services/wordpress" },
+        { title: "Shopify", desc: "Stores, themes and apps that make checkout easy.", offer: "shopify", href: "/services/shopify" },
+        { title: "Next.js development", desc: "Fast custom sites and web apps for when a theme won't do.", offer: "custom-app", href: "/pricing" },
+        { title: "WordPress Speed Fix", desc: "A slow site made fast, at a fixed price.", offer: "speed-fix", href: "/pricing" },
+        { title: "AI & workflow automation", desc: "Leads answered, CRMs updated and follow-ups sent for you.", offer: "ai-automation", href: "/services/ai-automation" },
+        { title: "White-label for agencies", desc: "Your brand, our developers. Built quietly and on time.", offer: "", href: "/contact" },
+        { title: "Care plan", desc: "Updates, backups, fixes and small changes every month.", offer: "care-plan", href: "/pricing" },
+      ],
+    },
     bento: {
       title: "Not sure where to start?",
       desc: "Tell us what slows your business down. We'll recommend the right mix of store, automation and tools — free.",
@@ -196,21 +333,90 @@ export const en = {
       steps: [
         { title: "Free 30-min call", detail: "Share your goals" },
         { title: "Written plan", detail: "Scope & timeline" },
-        { title: "Fixed quote", detail: "Within 48 hours" },
+        { title: "Fixed quote", detail: "Within 24 hours" },
       ],
     },
+    testimonials: {
+      eyebrow: "Testimonials",
+      title: "What clients say",
+      highlight: "about working with us",
+      subtitle: "Real feedback from business owners we have built for.",
+      source: "View review",
+      rating: "{avg} average from {count} client reviews",
+    },
     faqTitle: "Frequently asked questions",
+    // {speed} {landing} {website} {shopify} {care} are filled from the price config (serviceOffers.ts).
+    faqItems: [
+      { q: "How much does a website cost?", a: "We work at fixed prices. A WordPress Speed Fix starts at {speed}, a landing page at {landing}, a WordPress website at {website} and a Shopify store at {shopify}. AI automation is quoted per workflow. Anything custom gets a fixed quote within 24 hours, and the price doesn't change mid-project." },
+      { q: "How long does it take?", a: "A landing page goes live in 7 days. A WordPress website or Shopify store usually takes 2–3 weeks. Your quote states the exact timeline." },
+      // TODO(owner): confirm the hours you overlap with clients.
+      { q: "You're in Bangladesh. How do we work across time zones?", a: "We overlap with UK and EU working hours and book calls in your time zone, including US mornings. Day to day we use email, WhatsApp or Slack, and you get a progress update at every step." },
+      // TODO(owner): confirm payment methods and the deposit split.
+      { q: "How do I pay?", a: "You get a USD invoice. Pay by bank transfer (Wise), PayPal or card. Most projects are 50% to start and 50% at launch." },
+      { q: "Who owns the website and the code?", a: "You do. At handover you get the code, design files and every account in your name. No lock-in." },
+      { q: "What happens after launch?", a: "Every project includes 30 days of free fixes. After that you can stay on a care plan from {care} for updates, backups and small changes." },
+      { q: "Do you work with agencies?", a: "Yes. We build white-label for agencies under your brand, and we're happy to sign an NDA." },
+    ],
     showcase: {
       eyebrow: "Our network",
       title: "Trusted by growing brands",
       subtitle: "Powering stores, payments and logistics for e-commerce teams.",
     },
     finalCta: {
-      title: "Ready to build something that sells?",
-      subtitle: "Tell us about your store or idea. We'll reply with a plan and a fixed quote — no obligation.",
-      primary: "Start a project",
+      title: "Let's build something that grows your business",
+      subtitle: "Book a free 30-minute call. You'll get a clear plan and a fixed quote within 24 hours — no obligation.",
+      primary: "Book a free call",
       secondary: "Chat on WhatsApp",
     },
+  },
+
+  contact: {
+    meta: {
+      title: "Contact CodeBlend — Book a Free Call or Get a Quote",
+      description: "Talk to CodeBlend about a WordPress or Shopify website, a landing page or AI automation. Book a free 30-minute call, message us on WhatsApp or send a request.",
+    },
+    eyebrow: "Contact",
+    title: "Let's talk about",
+    highlight: "your project",
+    subtitle: "Tell us what you need. You'll hear back within 24 hours with next steps — or book a call and pick a time right now.",
+    formTitle: "Send us a request",
+    service: "What do you need?",
+    budget: "Budget",
+    budgetOptions: ["Under $500", "$500–1,500", "$1,500–5,000", "$5,000+", "Not sure yet"],
+    serviceOptions: ["Landing page", "WordPress website", "Shopify store", "WordPress speed fix", "AI automation", "Website care plan", "Web or mobile app", "Something else"],
+    submit: "Send request",
+    submitting: "Sending...",
+    successTitle: "Thanks — we got your request",
+    successBody: "We'll reply within 24 hours. Check your email for a confirmation.",
+    callTitle: "Book a free call",
+    callDesc: "30 minutes, no obligation. Pick a time that suits you.",
+    callButton: "Pick a time",
+    whatsappTitle: "WhatsApp",
+    whatsappDesc: "Fastest way to reach us for quick questions.",
+    emailTitle: "Email",
+    locationTitle: "Based in Dhaka",
+    locationDesc: "Working with clients worldwide, in English and Bangla.",
+  },
+
+  blog: {
+    meta: {
+      title: "Blog — WordPress, Shopify & AI Automation Guides | CodeBlend",
+      description: "Practical guides on website speed, WordPress, Shopify and AI automation from the CodeBlend team.",
+    },
+    eyebrow: "Blog",
+    title: "Guides for growing",
+    highlight: "your website",
+    subtitle: "Practical advice on speed, conversions and automation — from the team that builds them.",
+    readMore: "Read article",
+    minRead: "min read",
+    englishOnly: "",
+    by: "By",
+    empty: "New articles are on the way. Check back soon.",
+    latest: "Latest from the blog",
+    viewAll: "View all articles",
+    backToBlog: "All articles",
+    ctaTitle: "Want us to do this for you?",
+    ctaBody: "Book a free call and get a fixed quote within 24 hours.",
   },
 
   services: {
@@ -286,7 +492,7 @@ export const en = {
     faq: {
       title: "Frequently asked questions",
       items: [
-        { q: "How much does a project cost?", a: "Our packages have clear starting prices — a Speed Fix from $249, landing pages from $499 and full websites from $1,499. After a free call you get a fixed quote, so the price never changes mid-project." },
+        { q: "How much does a project cost?", a: "Every project gets a fixed quote after a free call, so the price never changes mid-project. Our common packages and their starting prices are listed on the Services page." },
         { q: "How long does it take?", a: "Most automations go live in 1–2 weeks. A complete store usually takes 3–6 weeks." },
         { q: "Do you work with clients outside Bangladesh?", a: "Yes. We work with clients worldwide and invoice in USD or BDT." },
         { q: "What happens after launch?", a: "You get a support period with every project, and optional monthly care plans after that." },
@@ -326,7 +532,7 @@ export const en = {
       relatedTitle: "Explore other services",
       viewService: "View service",
       ctaTitle: "Let's build it together",
-      ctaSubtitle: "Book a free call. You'll get a clear plan and a fixed quote within 48 hours.",
+      ctaSubtitle: "Book a free call. You'll get a clear plan and a fixed quote within 24 hours.",
     },
     wordpress: {
       meta: {
@@ -480,8 +686,8 @@ export const en = {
 
   pricing: {
     meta: {
-      title: "Pricing — RevenuePro, CodePay & Expense Tracker | CodeBlend",
-      description: "Monthly and quarterly plans for RevenuePro fraud protection, the CodePay payment gateway and Expense Tracker.",
+      title: "Pricing — WordPress, Shopify & AI Automation Services | CodeBlend",
+      description: "Clear starting prices for WordPress speed fixes, care plans, landing pages, WordPress and Shopify websites, AI automation and custom apps.",
     },
     eyebrow: "Simple, transparent pricing",
     title: "Plans for every stage",

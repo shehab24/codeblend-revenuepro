@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { generateInvoicePdf, InvoicePdfData } from "@/lib/generateInvoicePdf";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDownTrayIcon, PrinterIcon } from "@heroicons/react/24/outline";
+import { generateInvoicePdf, type InvoicePdfData } from "@/lib/generateInvoicePdf";
+import { LogoMark } from "@/components/marketing/ui";
 
 type Props = {
   docTypeName: string;
@@ -9,78 +11,65 @@ type Props = {
   autoDownload: boolean;
   autoPrint: boolean;
   invoice?: InvoicePdfData | null;
+  status?: string;
 };
 
-export default function SharePageControls({ docTypeName, docNumber, autoDownload, autoPrint, invoice }: Props) {
+// Sticky toolbar above a shared invoice: document name, Print and Download PDF.
+export default function SharePageControls({ docTypeName, docNumber, autoDownload, autoPrint, invoice, status }: Props) {
   const [downloading, setDownloading] = useState(false);
+  const ran = useRef(false);
 
-  const triggerDownload = async () => {
+  const download = async () => {
+    if (!invoice) return;
     try {
       setDownloading(true);
-      if (invoice) {
-        const doc = generateInvoicePdf(invoice);
-        doc.save(`${docTypeName}-${docNumber}.pdf`);
-        return;
-      }
-    } catch (err: any) {
-      alert(err.message || "Failed to download PDF.");
+      generateInvoicePdf(invoice).save(`CodeBlend-${docTypeName}-${docNumber}.pdf`);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to download PDF.");
     } finally {
       setDownloading(false);
     }
   };
 
   useEffect(() => {
-    if (autoPrint) {
-      setTimeout(() => {
-        window.print();
-      }, 800);
-    } else if (autoDownload) {
-      triggerDownload();
-    }
-  }, [autoPrint, autoDownload]);
+    if (ran.current) return;
+    ran.current = true;
+    if (autoPrint) setTimeout(() => window.print(), 800);
+    else if (autoDownload) download();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div 
-      id="controls-bar" 
-      className="flex justify-between items-center mb-8 pb-6 border-b border-slate-100 print:hidden"
-    >
-      <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">
-        CodeBlend Document
-      </span>
-      
-      <div className="flex items-center gap-3">
-        <button 
-          onClick={() => window.print()}
-          className="flex items-center gap-1.5 px-4 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl font-bold text-xs transition cursor-pointer"
-        >
-          Print
-        </button>
-        <button 
-          onClick={triggerDownload}
-          disabled={downloading}
-          className={`flex items-center gap-1.5 px-5 py-2 rounded-xl font-extrabold text-xs transition shadow-xs cursor-pointer ${
-            downloading 
-              ? "bg-slate-50 text-emerald-600 animate-pulse" 
-              : "bg-emerald-600 hover:bg-emerald-700 text-white"
-          }`}
-        >
-          {downloading ? (
-            <>
-              <svg className="w-4 h-4 animate-spin text-emerald-600" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
-              Generating...
-            </>
-          ) : (
-            <>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              Download PDF
-            </>
-          )}
-        </button>
+    <div className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
+      <div className="mx-auto flex h-16 max-w-[794px] items-center justify-between gap-3 px-3 sm:px-0">
+        <div className="flex min-w-0 items-center gap-3">
+          <LogoMark size={32} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink">
+              {docTypeName} <span className="font-mono font-medium text-slate-500">{docNumber}</span>
+            </p>
+            {status && <p className="text-xs text-slate-500">{status}</p>}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <PrinterIcon className="h-4 w-4" />
+            <span className="hidden sm:inline">Print</span>
+          </button>
+          <button
+            type="button"
+            onClick={download}
+            disabled={downloading || !invoice}
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+          >
+            <ArrowDownTrayIcon className="h-4 w-4" />
+            {downloading ? "Preparing…" : "Download PDF"}
+          </button>
+        </div>
       </div>
     </div>
   );

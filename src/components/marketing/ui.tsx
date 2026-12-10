@@ -3,19 +3,19 @@ import { CheckIcon } from "@heroicons/react/24/outline";
 // Shared building blocks for the marketing pages. No hooks, so they work in
 // both server and client components.
 //
-// Design language: ink (slate-950) + a single emerald accent, semibold display
+// Design language: CodeBlend green (brand-* in globals.css) + white, semibold display
 // type with a muted second half, hairline rings instead of heavy borders, and
 // dark "spotlight" sections for contrast.
 
 export const BTN = {
   primary:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_8px_24px_-8px_rgb(15_23_42/0.5)] transition hover:bg-slate-800 cursor-pointer",
+    "inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_8px_24px_-10px_rgb(15_23_19/0.5)] transition hover:bg-brand-600 cursor-pointer",
   secondary:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-800 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:ring-slate-300 cursor-pointer",
+    "inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-800 ring-1 ring-brand-900/15 transition hover:bg-brand-50 hover:ring-brand-900/25 cursor-pointer",
   accent:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_-8px_rgb(16_185_129/0.7)] transition hover:bg-emerald-400 cursor-pointer",
+    "inline-flex items-center justify-center gap-2 rounded-full bg-brand-300 px-6 py-3 text-sm font-semibold text-ink shadow-[0_8px_24px_-10px_rgb(11_143_82/0.6)] transition hover:bg-brand-200 cursor-pointer",
   light:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 cursor-pointer",
+    "inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition hover:bg-slate-100 cursor-pointer",
   ghostDark:
     "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/10 cursor-pointer",
 };
@@ -41,13 +41,13 @@ export function Section({
   className?: string;
   children: React.ReactNode;
 }) {
-  const bg = dark ? "bg-slate-950 text-white" : muted ? "bg-slate-50/70" : "bg-white";
+  const bg = dark ? "bg-brand-900 text-white" : muted ? "bg-slate-50/70" : "bg-white";
   return (
     <section id={id} className={`relative scroll-mt-20 overflow-hidden py-24 md:py-32 ${bg} ${className}`}>
       {dark && (
         <>
           <div className="cb-grid-dark pointer-events-none absolute inset-0" />
-          <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[48rem] -translate-x-1/2 rounded-full bg-emerald-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[48rem] -translate-x-1/2 rounded-full bg-brand-500/15 blur-3xl" />
         </>
       )}
       <div className="relative">{children}</div>
@@ -98,7 +98,7 @@ export function SectionHeading({
         </div>
       )}
       <Tag
-        className={`font-semibold tracking-[-0.03em] text-balance ${dark ? "text-white" : "text-slate-950"} ${
+        className={`font-semibold tracking-[-0.03em] text-balance ${dark ? "text-white" : "text-ink"} ${
           Tag === "h1" ? "text-4xl leading-[1.05] sm:text-5xl md:text-6xl" : "text-3xl leading-[1.1] sm:text-4xl md:text-5xl"
         }`}
       >
@@ -106,7 +106,7 @@ export function SectionHeading({
         {highlight && (
           <>
             {" "}
-            <span className={dark ? "text-slate-500" : "text-slate-400"}>{highlight}</span>
+            <span className={dark ? "text-brand-300" : "text-brand-500"}>{highlight}</span>
           </>
         )}
       </Tag>
@@ -140,10 +140,10 @@ export function CheckList({
         <li key={item} className={`flex items-start gap-3 text-sm ${dark ? "text-slate-300" : "text-slate-600"}`}>
           <span
             className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${
-              dark ? "bg-emerald-400/10 ring-1 ring-emerald-400/30" : `${TONES[tone].soft} ring-1 ${TONES[tone].softRing}`
+              dark ? "bg-brand-400/10 ring-1 ring-brand-400/30" : `${TONES[tone].soft} ring-1 ${TONES[tone].softRing}`
             }`}
           >
-            <CheckIcon className={`h-2.5 w-2.5 ${dark ? "text-emerald-300" : TONES[tone].text}`} strokeWidth={3.5} />
+            <CheckIcon className={`h-2.5 w-2.5 ${dark ? "text-brand-300" : TONES[tone].text}`} strokeWidth={3.5} />
           </span>
           <span className="leading-snug">{item}</span>
         </li>
@@ -160,26 +160,26 @@ export const TONES: Record<
   { textDark: string; dot: string; gradient: string; soft: string; softRing: string; text: string; solid: string; ring: string; glow: string }
 > = {
   emerald: {
-    textDark: "text-emerald-300",
-    dot: "bg-emerald-500",
-    gradient: "from-emerald-400 to-teal-500",
-    soft: "bg-emerald-50",
-    softRing: "ring-emerald-200/70",
-    text: "text-emerald-600",
-    solid: "bg-emerald-600 hover:bg-emerald-700",
-    ring: "hover:ring-emerald-300",
-    glow: "bg-emerald-400/20",
+    textDark: "text-brand-300",
+    dot: "bg-brand-500",
+    gradient: "from-brand-500 to-brand-700",
+    soft: "bg-brand-50",
+    softRing: "ring-brand-200/70",
+    text: "text-brand-600",
+    solid: "bg-brand-600 hover:bg-brand-600",
+    ring: "hover:ring-brand-300",
+    glow: "bg-brand-400/20",
   },
   teal: {
-    textDark: "text-teal-300",
-    dot: "bg-teal-500",
-    gradient: "from-teal-400 to-cyan-500",
-    soft: "bg-teal-50",
-    softRing: "ring-teal-200/70",
-    text: "text-teal-600",
-    solid: "bg-teal-600 hover:bg-teal-700",
-    ring: "hover:ring-teal-300",
-    glow: "bg-teal-400/20",
+    textDark: "text-brand-300",
+    dot: "bg-brand-500",
+    gradient: "from-brand-400 to-cyan-500",
+    soft: "bg-brand-50",
+    softRing: "ring-brand-200/70",
+    text: "text-brand-600",
+    solid: "bg-brand-600 hover:bg-brand-600",
+    ring: "hover:ring-brand-300",
+    glow: "bg-brand-400/20",
   },
   indigo: {
     textDark: "text-indigo-300",
@@ -217,7 +217,7 @@ export const TONES: Record<
   lime: {
     textDark: "text-lime-300",
     dot: "bg-lime-500",
-    gradient: "from-lime-400 to-emerald-600",
+    gradient: "from-lime-400 to-brand-600",
     soft: "bg-lime-50",
     softRing: "ring-lime-200/70",
     text: "text-lime-700",
@@ -243,15 +243,16 @@ export const TONES: Record<
     soft: "bg-slate-100",
     softRing: "ring-slate-200",
     text: "text-slate-700",
-    solid: "bg-slate-900 hover:bg-slate-800",
+    solid: "bg-brand-900 hover:bg-brand-700",
     ring: "hover:ring-slate-300",
     glow: "bg-slate-400/20",
   },
 };
 
 // Pillar/product brand marks reused across nav, home and services.
-export const PILLAR_TONE = { wordpress: "blue", ai: "violet", shopify: "lime" } as const;
-export const PRODUCT_TONE = { revenuepro: "emerald", codepay: "teal", expense: "indigo" } as const;
+// One brand colour for every service/product mark.
+export const PILLAR_TONE = { wordpress: "emerald", ai: "emerald", shopify: "emerald" } as const;
+export const PRODUCT_TONE = { revenuepro: "emerald", codepay: "emerald", expense: "emerald" } as const;
 
 // Icon tile: white with a hairline ring and a tinted icon (or a gradient fill with `solid`).
 export function IconBadge({
@@ -280,9 +281,9 @@ export function BrandMark({ size = 40 }: { size?: number }) {
   return (
     <span
       style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center rounded-xl bg-slate-950 text-lg font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]"
+      className="flex shrink-0 items-center justify-center rounded-xl bg-brand-600 text-lg font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]"
     >
-      <span className="bg-gradient-to-br from-emerald-300 to-teal-400 bg-clip-text text-transparent">C</span>
+      <span className="text-brand-100">C</span>
     </span>
   );
 }
@@ -302,14 +303,14 @@ export function BrowserFrame({
   return (
     <div
       className={`overflow-hidden rounded-2xl ${
-        dark ? "bg-slate-900 ring-1 ring-white/10" : "bg-white ring-1 ring-slate-200"
+        dark ? "bg-brand-900 ring-1 ring-white/10" : "bg-white ring-1 ring-slate-200"
       } shadow-[0_24px_60px_-20px_rgb(15_23_42/0.25)] ${className}`}
     >
       <div className={`flex items-center gap-2 border-b px-4 py-2.5 ${dark ? "border-white/10 bg-white/[0.03]" : "border-slate-100 bg-slate-50/80"}`}>
         <span className="flex gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-brand-400/80" />
         </span>
         {url && (
           <span
@@ -323,5 +324,45 @@ export function BrowserFrame({
       </div>
       {children}
     </div>
+  );
+}
+
+// The CodeBlend "C" mark as an SVG (matches app/brandIcon.tsx used for the favicon).
+export function LogoMark({ size = 36, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className={`shrink-0 ${className}`}>
+      <defs>
+        <linearGradient id="cb-logo-c" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#b3e6ca" />
+        </linearGradient>
+        <linearGradient id="cb-logo-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#12a15e" />
+          <stop offset="100%" stopColor="#0a7343" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#cb-logo-bg)" />
+      <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="none" stroke="rgb(255 255 255 / 0.14)" />
+      <path d="M 43.9 20.1 A 17 17 0 1 0 43.9 43.9" fill="none" stroke="url(#cb-logo-c)" strokeWidth="8.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * The CodeBlend logo: mark + wordmark. To use an official logo file instead,
+ * drop it in /public/brand/ and render an <img> here — every header/footer uses this.
+ */
+export function Logo({ dark = false, size = 34 }: { dark?: boolean; size?: number }) {
+  return (
+    <span className="inline-flex items-center gap-2.5" aria-label="CodeBlend">
+      <LogoMark size={size} />
+      <span
+        aria-hidden
+        className={`font-bold leading-none tracking-[-0.045em] ${dark ? "text-white" : "text-ink"}`}
+        style={{ fontSize: size * 0.66 }}
+      >
+        code<span className={dark ? "text-brand-300" : "text-brand-500"}>blend</span>
+      </span>
+    </span>
   );
 }
