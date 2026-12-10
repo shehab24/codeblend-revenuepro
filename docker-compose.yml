@@ -1,0 +1,50 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      NODE_ENV: production
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      NEXT_PUBLIC_CLERK_SIGN_IN_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_URL}
+      NEXT_PUBLIC_CLERK_SIGN_UP_URL: ${NEXT_PUBLIC_CLERK_SIGN_UP_URL}
+      NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL}
+      NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL: ${NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL}
+      RESEND_EMAIL_API: ${RESEND_EMAIL_API}
+      JWT_SECRET: ${JWT_SECRET}
+      CRON_SECRET: ${CRON_SECRET}
+      CONTENT_API_KEY: ${CONTENT_API_KEY}
+      LICENSE_PRIVATE_KEY: ${LICENSE_PRIVATE_KEY}
+      STEADFAST_COOKIE: ${STEADFAST_COOKIE}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - codeblend_net
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: codeblend
+      POSTGRES_USER: codeblend
+      POSTGRES_PASSWORD: ${DBPASS:-codeblend}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codeblend -d codeblend"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - codeblend_net
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  codeblend_net:
