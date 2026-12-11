@@ -1,0 +1,72 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { verifyAdminApiKey, unauthorized, badRequest, success } from "../auth";
+
+// GET /api/admin/blog - List all blog posts
+// POST /api/admin/blog - Create a new blog post
+export async function GET(request: NextRequest) {
+  if (!await verifyAdminApiKey(request)) {
+    return unauthorized();
+  }
+
+  const { searchParams } = new URL(request.url);
+  const locale = searchParams.get("locale") || undefined;
+  const published = searchParams.get("published");
+  const limit = parseInt(searchParams.get("limit") || "50");
+
+  const posts = await prisma.blogPost.findMany({
+    where: {
+      ...(locale && { locale }),
+      ...(published !== null && { published: published === "true" }),
+    },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
+
+  return success(posts);
+}
+
+export async function POST(request: NextRequest) {
+  if (!await verifyAdminApiKey(request)) {
+    return unauthorized();
+  }
+
+  try {
+    const body = await request.json();
+    const { title, content, excerpt, locale, tag, slug, coverUrl, leadService, published } = body;
+
+    if (!title || !content) {
+      return badRequest("title and content are required");
+    }
+
+    // Generate slug if not provided
+    const finalSlug = slug || title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .slice(0, 100) + "-" + Date.now().toString(36);
+
+    // Generate excerpt if not provided
+    const finalExcerpt = excerpt || content.replace(/<[^>]*>/g, "").slice(0, 200) + "...";
+
+    const post = await prisma.blogPost.create({
+      data: {
+        title,
+        content,
+        excerpt: finalExcerpt,
+        slug: finalSlug,
+        locale: locale || "en",
+        tag: tag || null,
+        coverUrl: coverUrl || null,
+        leadService: leadService || "Free Consultation",
+        published: published ?? false,
+        publishedAt: published ? new Date() : null,
+      },
+    });
+
+    return success(post);
+  } catch (error: any) {
+    console.error("Error creating blog post:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
