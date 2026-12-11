@@ -1,5 +1,6 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
 import { BANGLA_COUNTRIES, DEFAULT_LOCALE, LOCALE_COOKIE, isBnOnlyPath, isLocale, isMarketingPath, type Locale } from "@/lib/i18n/config";
 
 // Locale for a visitor hitting an unprefixed marketing URL:
@@ -18,6 +19,24 @@ function preferredLocale(req: NextRequest): Locale {
   ).toUpperCase();
   return BANGLA_COUNTRIES.has(country) ? "bn" : DEFAULT_LOCALE;
 }
+
+// Routes that should be accessible without authentication
+const publicRoutes = createRouteMatcher([
+  "/",
+  "/en",
+  "/bn",
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/api/auth(.*)",
+  "/api/webhooks(.*)",
+]);
+
+// Dashboard routes that need auth
+const dashboardRoutes = createRouteMatcher([
+  "/dashboard(.*)",
+  "/en/dashboard(.*)",
+  "/bn/dashboard(.*)",
+]);
 
 export default clerkMiddleware(async (auth, req) => {
   // Catch Preflight OPTIONS specifically and terminate instantly with HTTP OK
@@ -104,6 +123,21 @@ export default clerkMiddleware(async (auth, req) => {
       const locale = isBnOnlyPath(pathname) ? "bn" : preferredLocale(req);
       url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
       return NextResponse.redirect(url);
+    }
+  }
+
+  // 6. Check NextAuth session for dashboard routes
+  if (dashboardRoutes(req)) {
+    const token = await getToken({ 
+      req, 
+      secret: process.env.NEXTAUTH_SECRET 
+    });
+    
+    if (!token) {
+      // Redirect to sign-in with callback URL
+      const signInUrl = new URL("/sign-in", req.url);
+      signInUrl.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(signInUrl);
     }
   }
 
