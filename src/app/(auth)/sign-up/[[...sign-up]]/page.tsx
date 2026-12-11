@@ -21,7 +21,8 @@ function SignUpForm() {
   // Redirect based on role when session is available
   useEffect(() => {
     if (status === "authenticated" && session?.user?.role) {
-      const redirectUrl = session.user.role === "admin" 
+      const role = session.user.role.toLowerCase();
+      const redirectUrl = role === "admin" 
         ? "/dashboard/admin" 
         : "/dashboard/user";
       router.push(redirectUrl);
