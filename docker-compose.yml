@@ -53,16 +53,23 @@ services:
     environment:
       ADMINER_DEFAULT_SERVER: db
       ADMINER_DESIGN: nette
-    ports:
-      - "8081:8080"
     depends_on:
       - db
     networks:
       - codeblend_net
+      - dokploy-network
     restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.codeblend-adminer.rule=Host(`db-codeblend-81-17-98-171.sslip.io`)
+      - traefik.http.routers.codeblend-adminer.entrypoints=web
+      - traefik.http.services.codeblend-adminer.loadbalancer.server.port=8080
+      - traefik.docker.network=dokploy-network
 
 volumes:
   postgres_data:
 
 networks:
   codeblend_net:
+  dokploy-network:
+    external: true
