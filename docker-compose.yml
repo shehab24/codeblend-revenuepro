@@ -20,6 +20,10 @@ services:
       CONTENT_API_KEY: ${CONTENT_API_KEY}
       LICENSE_PRIVATE_KEY: ${LICENSE_PRIVATE_KEY}
       STEADFAST_COOKIE: ${STEADFAST_COOKIE}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
     depends_on:
       db:
         condition: service_healthy
@@ -40,6 +44,19 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - codeblend_net
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:latest
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+      ADMINER_DESIGN: nette
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
     networks:
       - codeblend_net
     restart: unless-stopped
