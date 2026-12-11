@@ -132,8 +132,8 @@ export default async function middleware(req: NextRequest) {
   }
 
   // 6. Check NextAuth session for protected routes (dashboard, etc.)
-  // Skip public routes
-  if (!matchesRoute(pathname, publicRoutes) && !pathname.startsWith("/_next") && !pathname.startsWith("/api/auth")) {
+  // Skip public routes and admin API (uses its own API key auth)
+  if (!matchesRoute(pathname, publicRoutes) && !pathname.startsWith("/_next") && !pathname.startsWith("/api/auth") && !pathname.startsWith("/api/admin")) {
     // Check if it's a dashboard or other protected route
     if (matchesRoute(pathname, dashboardRoutes) || pathname.startsWith("/api/")) {
       const token = await getToken({ 
