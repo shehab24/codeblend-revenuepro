@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { FacebookPixel } from "@/components/FacebookPixel";
+import { NextAuthProvider } from "@/components/providers/NextAuthProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,8 +42,10 @@ export default function RootLayout({
           <meta name="impact-site-verification" {...({ value: "343dfa79-398e-41ad-9428-3b30cb0c9a55" } as any)} />
         </head>
         <body>
-          <FacebookPixel />
-          {children}
+          <NextAuthProvider>
+            <FacebookPixel />
+            {children}
+          </NextAuthProvider>
         </body>
       </html>
     </ClerkProvider>

@@ -1,14 +1,14 @@
 "use client";
 
-import { signIn } from "next-auth/react";
-import { useState, Suspense } from "react";
+import { signIn, useSession } from "next-auth/react";
+import { useState, Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
 function SignInForm() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
   const errorParam = searchParams.get("error");
   
   const [email, setEmail] = useState("");
@@ -17,10 +17,20 @@ function SignInForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(errorParam || "");
 
+  // Redirect based on role when session is available
+  useEffect(() => {
+    if (status === "authenticated" && session?.user?.role) {
+      const redirectUrl = session.user.role === "admin" 
+        ? "/dashboard/admin" 
+        : "/dashboard/user";
+      router.push(redirectUrl);
+    }
+  }, [session, status, router]);
+
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     setError("");
-    await signIn("google", { callbackUrl });
+    await signIn("google", { redirect: true });
   };
 
   const handleCredentialsSignIn = async (e: React.FormEvent) => {
@@ -53,12 +63,25 @@ function SignInForm() {
         return;
       }
 
-      router.push(callbackUrl);
+      // Refresh to trigger the useEffect redirect
+      router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
       setIsLoading(false);
     }
   };
+
+  // Show loading if already authenticated
+  if (status === "authenticated") {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center">
+          <div className="h-6 w-6 mx-auto animate-spin rounded-full border-2 border-slate-200 border-t-emerald-500" />
+          <p className="mt-4 text-sm text-slate-500">Redirecting to dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

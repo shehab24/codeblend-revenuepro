@@ -41,6 +41,7 @@ export const authOptions: NextAuthOptions = {
           id: user.id,
           email: user.email,
           name: user.name,
+          role: user.role,
         };
       },
     }),
@@ -75,6 +76,15 @@ export const authOptions: NextAuthOptions = {
 
       return true;
     },
+    async redirect({ url, baseUrl }) {
+      // If it's a relative callback URL, check user role and redirect accordingly
+      if (url.startsWith("/") || url.startsWith(baseUrl)) {
+        // We'll handle the actual role-based redirect in the session callback
+        // or via middleware. For now, return the dashboard
+        return `${baseUrl}/dashboard`;
+      }
+      return baseUrl;
+    },
     async session({ session, token }) {
       if (session.user?.email) {
         const dbUser = await prisma.user.findUnique({
@@ -88,7 +98,8 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
+      // On initial sign in, fetch user role
       if (user?.email) {
         const dbUser = await prisma.user.findUnique({
           where: { email: user.email },
@@ -110,3 +121,11 @@ export const authOptions: NextAuthOptions = {
   },
   secret: process.env.NEXTAUTH_SECRET,
 };
+
+// Helper function to get redirect URL based on role
+export function getDashboardUrl(role: string): string {
+  if (role === "admin") {
+    return "/dashboard/admin";
+  }
+  return "/dashboard/user";
+}
