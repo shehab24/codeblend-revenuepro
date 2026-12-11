@@ -79,7 +79,7 @@ export default async function UserDashboard() {
     balanceDue += (req.totalAmount || 0) - (req.paidAmount || 0);
     totalPaid += req.paidAmount || 0;
   }
-  const firstName = clerkUser?.firstName || clerkUser?.fullName?.split(" ")[0] || "there";
+  const firstName = clerkUser?.fullName?.split(" ")[0] || clerkUser?.name?.split(" ")[0] || "there";
 
   const stats = [
     { label: "Active requests", value: activeRequests, href: "/dashboard/user/requests", icon: ClipboardDocumentListIcon },

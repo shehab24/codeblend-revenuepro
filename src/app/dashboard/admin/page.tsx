@@ -86,7 +86,7 @@ export default async function AdminDashboard() {
   ]);
 
   const successRate = logs24h > 0 ? Math.round(((logs24h - failed24h) / logs24h) * 100) : null;
-  const firstName = user.firstName || user.fullName?.split(" ")[0] || "Admin";
+  const firstName = user.fullName?.split(" ")[0] || user.name?.split(" ")[0] || "Admin";
   const greeting = now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening";
 
   return (
