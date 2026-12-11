@@ -39,7 +39,7 @@ export default async function UserProfilePage() {
   const profileData = {
     name: user.fullName || dbUser.name || "User",
     email: dbUser.email,
-    phone: dbUser.phone || user.phoneNumbers?.[0]?.phoneNumber || null,
+    phone: dbUser.phone || null,
     imageUrl: user.imageUrl || null,
     createdAt: dbUser.createdAt.toISOString(),
     clerkId: user.id,

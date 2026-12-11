@@ -62,7 +62,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       isAdmin={!!isAdmin}
       userName={user.fullName || "User"}
       userEmail={userEmail}
-      userImageUrl={user.imageUrl}
+      userImageUrl={user.imageUrl || undefined}
       hasPhone={hasPhone}
       expenseTrackerAllowed={!!dbUser?.expenseTrackerAllowed}
       bkashTrackerAllowed={!!dbUser?.bkashTrackerAllowed}
