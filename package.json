@@ -11,15 +11,12 @@
     "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && node --test .test-dist/lib/codepay/__tests__/"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.0.12",
     "next-auth": "^4.24.11",
     "bcryptjs": "^2.4.3",
-    "@types/bcryptjs": "^2.4.6",
     "@heroicons/react": "^2.2.0",
     "@prisma/client": "^6.19.3",
     "@react-pdf/renderer": "^4.9.0",
     "@tailwindcss/postcss": "^4.2.2",
-    "bcryptjs": "^3.0.3",
     "html2canvas-pro": "^2.3.3",
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.1",
