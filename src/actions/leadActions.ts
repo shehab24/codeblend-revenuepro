@@ -1,7 +1,6 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { clerkClient } from "@clerk/nextjs/server";
 import crypto from "crypto";
 import { Resend } from "resend";
 import nodemailer from "nodemailer";
@@ -39,19 +38,13 @@ export async function submitLead(formData: FormData) {
       return { success: false, error: "নাম, ইমেইল এবং ফোন নম্বর আবশ্যক।" };
     }
 
-    const client = await clerkClient();
-
     // Check if user exists in our DB
     let dbUser = await prisma.user.findUnique({ where: { email } });
 
-    // Check if user exists in Clerk
-    const clerkUsers = await client.users.getUserList({ emailAddress: [email] });
-    const hasClerkAccount = clerkUsers.data.length > 0;
-
-    let userCase: "new" | "db_only" | "full" = "new";
+    let userCase: "new" | "existing" = "new";
 
     if (!dbUser) {
-      // ── CASE 3: Completely new email ──
+      // ── New email - create user ──
       userCase = "new";
       const tempId = `lead_${crypto.randomBytes(8).toString("hex")}`;
       dbUser = await prisma.user.create({
@@ -60,48 +53,19 @@ export async function submitLead(formData: FormData) {
           email,
           name,
           phone,
-          role: "user",
+          role: "USER",
           verified: false,
         },
       });
-
-      // Send Clerk invitation
-      try {
-        await client.invitations.createInvitation({
-          emailAddress: email,
-          publicMetadata: { firstName: name, phone },
-          ignoreExisting: true,
-        });
-      } catch {
-        // Non-critical
-      }
-    } else if (!hasClerkAccount) {
-      // ── CASE 1: Email in DB but no Clerk account yet ──
-      userCase = "db_only";
+    } else {
+      // ── Existing user ──
+      userCase = "existing";
       await prisma.user.update({
         where: { email },
         data: { name, phone },
       });
 
-      // Resend invitation
-      try {
-        await client.invitations.createInvitation({
-          emailAddress: email,
-          publicMetadata: { firstName: name, phone },
-          ignoreExisting: true,
-        });
-      } catch {
-        // Non-critical
-      }
-    } else {
-      // ── CASE 2: Email exists AND Clerk account is linked ──
-      userCase = "full";
-      await prisma.user.update({
-        where: { email },
-        data: { name, phone, verified: true },
-      });
-
-      // Send custom email via Resend since Clerk won't send invitations to existing users
+      // Send notification email to existing user
       try {
         await resend.emails.send({
           from: "CodeBlend <info@codeblend.co>",
@@ -128,7 +92,7 @@ export async function submitLead(formData: FormData) {
 
               ${websiteUrl ? `
               <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin: 20px 0;">
-                <div style="color: #166534; font-size: 13px; font-weight: 600; margin-bottom: 4px;">🌐 ওয়েবসাইট ইউআরএল</div>
+                <div style="color: #166534; font-size: 13px; font-weight: 600; margin-bottom: 4px;">🌐 ওয়েবসাইট ইউআরএল</div>
                 <div style="color: #0f172a; font-size: 14px; font-weight: 600;">${websiteUrl}</div>
               </div>` : ""}
 

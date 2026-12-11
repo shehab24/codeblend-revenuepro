@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { getServicePricing } from "@/components/marketing/serviceOffers";
 import {
   About,

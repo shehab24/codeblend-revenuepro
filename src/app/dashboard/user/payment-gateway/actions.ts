@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { uploadToImageKit } from "@/lib/imagekit";

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { uploadToImageKit } from "@/lib/imagekit";
 import { STARTER_POSTS } from "@/content/blog";

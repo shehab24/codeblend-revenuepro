@@ -2,7 +2,7 @@
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 
 import nodemailer from "nodemailer";
 

@@ -2,7 +2,7 @@
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 
 /** Shared guard: throws if the caller is not an authenticated admin */
 async function requireAdmin() {

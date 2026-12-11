@@ -1,5 +1,5 @@
 import Link from "@/components/marketing/LocaleLink";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { ChevronDownIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { HeaderShell } from "./marketing/HeaderShell";
 import { MobileMenu } from "./MobileMenu";

@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { clerkClient, auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
 export async function toggleUserRole(formData: FormData) {
@@ -24,18 +24,6 @@ export async function toggleUserRole(formData: FormData) {
     where: { id: targetUserId },
     data: { role: newRole },
   });
-
-  // 3. Update Clerk publicMetadata so the role is recognized on next login
-  try {
-    const client = await clerkClient();
-    await client.users.updateUserMetadata(targetUserId, {
-      publicMetadata: {
-        role: newRole === "ADMIN" ? "admin" : "user",
-      },
-    });
-  } catch (err) {
-    console.error("Warning: Failed to update user metadata in Clerk (user may not exist in Clerk):", err);
-  }
 
   revalidatePath("/dashboard/admin/users");
 }
@@ -334,4 +322,3 @@ export async function upsertInvoice(formData: FormData) {
   revalidatePath(`/dashboard/user/requests`);
   return { id: invoice.id };
 }
-

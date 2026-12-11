@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import InteractiveImage from "@/components/InteractiveImage";
 import { FeatureRow, ProductHero, ProductPricingSection } from "@/components/marketing/ProductSections";

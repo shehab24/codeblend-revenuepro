@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { ArrowDownTrayIcon, ClockIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { FeatureRow, ProductHero, ProductPricingSection } from "@/components/marketing/ProductSections";
 import { Container, IconBadge, Section, SectionHeading } from "@/components/marketing/ui";

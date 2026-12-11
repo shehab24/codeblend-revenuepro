@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { PricingSectionWithTabs } from "@/components/PricingSectionWithTabs";
 import { CtaBand, LogoCloud } from "@/components/marketing/Blocks";
 import { Section } from "@/components/marketing/ui";

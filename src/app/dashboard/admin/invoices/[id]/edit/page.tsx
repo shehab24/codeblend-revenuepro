@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { InvoiceForm } from "@/components/invoice/InvoiceForm";
 
 export default async function EditGuestInvoicePage({ params }: { params: Promise<{ id: string }> }) {

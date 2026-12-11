@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -11,17 +11,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function RequestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { userId } = await auth();
   const { id } = await params;
-  if (!userId) redirect("/");
+  if (!userId) redirect("/sign-in");
 
   const request = await prisma.serviceRequest.findUnique({
     where: { id },
     include: { notes: { orderBy: { createdAt: "asc" } } },
   });
 
-  const client = await (await import("@clerk/nextjs/server")).clerkClient();
-  const clerkUser = await client.users.getUser(userId);
-  const email = clerkUser.emailAddresses[0]?.emailAddress;
-  const dbUser = await prisma.user.findUnique({ where: { email } });
+  const user = await currentUser();
+  if (!user) redirect("/sign-in");
+  
+  const dbUser = await prisma.user.findUnique({ where: { email: user.email } });
   
   if (!request || request.applicantId !== dbUser?.id) {
     notFound();

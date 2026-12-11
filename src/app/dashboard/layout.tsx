@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import React from "react";
 import { prisma } from "@/lib/prisma";
@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await currentUser();
   
   if (!user) {
-    redirect("/");
+    redirect("/sign-in");
   }
 
   const isAdmin = user.publicMetadata?.role === "admin";

@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { BanknotesIcon, CheckCircleIcon, ClockIcon, CreditCardIcon } from "@heroicons/react/24/outline";
 import { prisma } from "@/lib/prisma";

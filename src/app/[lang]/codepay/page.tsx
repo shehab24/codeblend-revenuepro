@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { FeatureRow, ProductHero, ProductPricingSection } from "@/components/marketing/ProductSections";
 import { Container, Section, SectionHeading } from "@/components/marketing/ui";
 import { getI18n, pageMetadata } from "@/lib/i18n/server";

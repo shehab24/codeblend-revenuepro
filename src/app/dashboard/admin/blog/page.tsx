@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { NewspaperIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { prisma } from "@/lib/prisma";

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useClerk } from "@clerk/nextjs";
+import { signOut } from "next-auth/react";
 import {
   ArrowLeftStartOnRectangleIcon,
   ArrowTopRightOnSquareIcon,
@@ -151,7 +151,6 @@ export function DashboardShell({
   const sections = isAdmin ? adminSections : userSections;
 
   const profileRef = useRef<HTMLDivElement>(null);
-  const { signOut } = useClerk();
 
   // Redirect users who don't have phone set to their profile page, except admins
   useEffect(() => {
@@ -299,7 +298,7 @@ export function DashboardShell({
               <p className="truncate text-[11px] text-slate-500">{userEmail}</p>
             </div>
             <button
-              onClick={() => signOut({ redirectUrl: "/" })}
+              onClick={() => signOut({ callbackUrl: "/" })}
               title="Log out"
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/10 hover:text-rose-300 cursor-pointer ${collapsed ? "md:hidden" : ""}`}
             >
@@ -407,7 +406,7 @@ export function DashboardShell({
                   </div>
                   <div className="border-t border-slate-100 p-1.5">
                     <button
-                      onClick={() => signOut({ redirectUrl: "/" })}
+                      onClick={() => signOut({ callbackUrl: "/" })}
                       className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-rose-600 transition hover:bg-rose-50 cursor-pointer"
                     >
                       <ArrowLeftStartOnRectangleIcon className="h-[18px] w-[18px]" /> Log out

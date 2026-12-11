@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ClerkProvider } from "@clerk/nextjs";
 import { FacebookPixel } from "@/components/FacebookPixel";
 import { NextAuthProvider } from "@/components/providers/NextAuthProvider";
 
@@ -33,21 +32,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
-      <html
-        lang="en"
-        className={`${geistSans.variable} ${geistMono.variable}`}
-      >
-        <head>
-          <meta name="impact-site-verification" {...({ value: "343dfa79-398e-41ad-9428-3b30cb0c9a55" } as any)} />
-        </head>
-        <body>
-          <NextAuthProvider>
-            <FacebookPixel />
-            {children}
-          </NextAuthProvider>
-        </body>
-      </html>
-    </ClerkProvider>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
+      <head>
+        <meta name="impact-site-verification" {...({ value: "343dfa79-398e-41ad-9428-3b30cb0c9a55" } as any)} />
+      </head>
+      <body>
+        <NextAuthProvider>
+          <FacebookPixel />
+          {children}
+        </NextAuthProvider>
+      </body>
+    </html>
   );
 }

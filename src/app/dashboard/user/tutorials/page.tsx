@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { PlayCircleIcon } from "@heroicons/react/24/outline";
 import { DASH_CARD } from "@/components/dashboard/ui";

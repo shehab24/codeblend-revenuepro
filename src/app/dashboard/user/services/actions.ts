@@ -1,6 +1,6 @@
 "use server";
 import { prisma } from "@/lib/prisma";
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import nodemailer from "nodemailer";
 
@@ -18,10 +18,13 @@ export async function submitAuthenticatedServiceRequest(formData: FormData) {
     throw new Error("You must be logged in to request a service.");
   }
   
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-  const email = user.emailAddresses[0]?.emailAddress || "Unknown Email";
-  const name = user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || "Unknown User";
+  const user = await currentUser();
+  if (!user) {
+    throw new Error("Could not fetch user details.");
+  }
+  
+  const email = user.email || "Unknown Email";
+  const name = user.name || "Unknown User";
   
   const serviceType = formData.get("serviceType") as string;
   const websiteUrl = formData.get("websiteUrl") as string | null;

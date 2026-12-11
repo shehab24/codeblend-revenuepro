@@ -1,4 +1,4 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import { NewspaperIcon } from "@heroicons/react/24/outline";
 import { prisma } from "@/lib/prisma";
