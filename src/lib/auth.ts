@@ -1,6 +1,8 @@
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
+import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -10,36 +12,68 @@ export const authOptions: NextAuthOptions = {
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
+    CredentialsProvider({
+      name: "credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          throw new Error("Email and password required");
+        }
+
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+        });
+
+        if (!user || !user.password) {
+          throw new Error("Invalid email or password");
+        }
+
+        const isValid = await bcrypt.compare(credentials.password, user.password);
+
+        if (!isValid) {
+          throw new Error("Invalid email or password");
+        }
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+        };
+      },
+    }),
   ],
   callbacks: {
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account }) {
       if (!user.email) return false;
 
-      // Check if user exists by email
-      const existingUser = await prisma.user.findUnique({
-        where: { email: user.email },
-      });
-
-      if (existingUser) {
-        // User exists - allow sign in
-        return true;
-      }
-
-      // New user - create account
-      try {
-        await prisma.user.create({
-          data: {
-            id: `google_${account?.providerAccountId || Date.now()}`,
-            email: user.email,
-            name: user.name || "User",
-            verified: true,
-          },
+      // For Google sign-in, check/create user
+      if (account?.provider === "google") {
+        const existingUser = await prisma.user.findUnique({
+          where: { email: user.email },
         });
-        return true;
-      } catch (error) {
-        console.error("Error creating user:", error);
-        return false;
+
+        if (!existingUser) {
+          // New user - create account
+          try {
+            await prisma.user.create({
+              data: {
+                id: `google_${account.providerAccountId}`,
+                email: user.email,
+                name: user.name || "User",
+                verified: true,
+              },
+            });
+          } catch (error) {
+            console.error("Error creating user:", error);
+            return false;
+          }
+        }
       }
+
+      return true;
     },
     async session({ session, token }) {
       if (session.user?.email) {
@@ -68,8 +102,8 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
-    signIn: "/auth/signin",
-    error: "/auth/error",
+    signIn: "/sign-in",
+    error: "/sign-in",
   },
   session: {
     strategy: "jwt",

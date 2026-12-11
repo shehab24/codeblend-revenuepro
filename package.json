@@ -13,6 +13,8 @@
   "dependencies": {
     "@clerk/nextjs": "^7.0.12",
     "next-auth": "^4.24.11",
+    "bcryptjs": "^2.4.3",
+    "@types/bcryptjs": "^2.4.6",
     "@heroicons/react": "^2.2.0",
     "@prisma/client": "^6.19.3",
     "@react-pdf/renderer": "^4.9.0",
