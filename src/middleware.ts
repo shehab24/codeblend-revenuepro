@@ -1,4 +1,3 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { BANGLA_COUNTRIES, DEFAULT_LOCALE, LOCALE_COOKIE, isBnOnlyPath, isLocale, isMarketingPath, type Locale } from "@/lib/i18n/config";
@@ -21,24 +20,30 @@ function preferredLocale(req: NextRequest): Locale {
 }
 
 // Routes that should be accessible without authentication
-const publicRoutes = createRouteMatcher([
+const publicRoutes = [
   "/",
   "/en",
   "/bn",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-  "/api/auth(.*)",
-  "/api/webhooks(.*)",
-]);
+  "/sign-in",
+  "/sign-up",
+  "/api/auth",
+  "/api/webhooks",
+];
 
 // Dashboard routes that need auth
-const dashboardRoutes = createRouteMatcher([
-  "/dashboard(.*)",
-  "/en/dashboard(.*)",
-  "/bn/dashboard(.*)",
-]);
+const dashboardRoutes = [
+  "/dashboard",
+  "/en/dashboard",
+  "/bn/dashboard",
+];
 
-export default clerkMiddleware(async (auth, req) => {
+function matchesRoute(pathname: string, routes: string[]): boolean {
+  return routes.some(route => 
+    pathname === route || pathname.startsWith(route + "/")
+  );
+}
+
+export default async function middleware(req: NextRequest) {
   // Catch Preflight OPTIONS specifically and terminate instantly with HTTP OK
   if (req.method === "OPTIONS") {
     return new NextResponse(null, {
@@ -126,18 +131,22 @@ export default clerkMiddleware(async (auth, req) => {
     }
   }
 
-  // 6. Check NextAuth session for dashboard routes
-  if (dashboardRoutes(req)) {
-    const token = await getToken({ 
-      req, 
-      secret: process.env.NEXTAUTH_SECRET 
-    });
-    
-    if (!token) {
-      // Redirect to sign-in with callback URL
-      const signInUrl = new URL("/sign-in", req.url);
-      signInUrl.searchParams.set("callbackUrl", pathname);
-      return NextResponse.redirect(signInUrl);
+  // 6. Check NextAuth session for protected routes (dashboard, etc.)
+  // Skip public routes
+  if (!matchesRoute(pathname, publicRoutes) && !pathname.startsWith("/_next") && !pathname.startsWith("/api/auth")) {
+    // Check if it's a dashboard or other protected route
+    if (matchesRoute(pathname, dashboardRoutes) || pathname.startsWith("/api/")) {
+      const token = await getToken({ 
+        req, 
+        secret: process.env.NEXTAUTH_SECRET 
+      });
+      
+      if (!token) {
+        // Redirect to sign-in with callback URL
+        const signInUrl = new URL("/sign-in", req.url);
+        signInUrl.searchParams.set("callbackUrl", pathname);
+        return NextResponse.redirect(signInUrl);
+      }
     }
   }
 
@@ -151,7 +160,7 @@ export default clerkMiddleware(async (auth, req) => {
   );
   
   return response;
-});
+}
 
 export const config = {
   matcher: [
