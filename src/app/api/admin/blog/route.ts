@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, "")
       .replace(/\s+/g, "-")
-      .slice(0, 100) + "-" + Date.now().toString(36);
+      .slice(0, 100);
 
     // Generate excerpt if not provided
     const finalExcerpt = excerpt || content.replace(/<[^>]*>/g, "").slice(0, 200) + "...";
