@@ -40,11 +40,35 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate slug if not provided
-    const finalSlug = slug || title
+    let finalSlug = slug || title
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, "")
       .replace(/\s+/g, "-")
       .slice(0, 100);
+
+    // If slug exists, add suffix (copy, copy-2, copy-3...)
+    if (!slug) {
+      const existingPosts = await prisma.blogPost.findMany({
+        where: { slug: { startsWith: finalSlug } },
+        select: { slug: true },
+      });
+
+      if (existingPosts.length > 0) {
+        const suffixes = existingPosts
+          .map((p) => p.slug.replace(finalSlug, "").replace("-", ""))
+          .filter((s) => s === "" || s === "copy" || /^copy-\d+$/.test(s));
+        
+        if (suffixes.length === 0) {
+          finalSlug += "-copy";
+        } else if (!suffixes.includes("copy")) {
+          finalSlug += "-copy";
+        } else {
+          let copyNum = 2;
+          while (suffixes.includes(`copy-${copyNum}`)) copyNum++;
+          finalSlug += `-copy-${copyNum}`;
+        }
+      }
+    }
 
     // Generate excerpt if not provided
     const finalExcerpt = excerpt || content.replace(/<[^>]*>/g, "").slice(0, 200) + "...";
