@@ -54,9 +54,9 @@ export async function POST(request: NextRequest) {
       });
 
       if (existingPosts.length > 0) {
-        const suffixes = existingPosts
-          .map((p) => p.slug.replace(finalSlug, "").replace("-", ""))
-          .filter((s) => s === "" || s === "copy" || /^copy-\d+$/.test(s));
+        const suffixes: string[] = existingPosts
+          .map((p: { slug: string }) => p.slug.replace(finalSlug, "").replace("-", ""))
+          .filter((s: string) => s === "" || s === "copy" || /^copy-\d+$/.test(s));
         
         if (suffixes.length === 0) {
           finalSlug += "-copy";
