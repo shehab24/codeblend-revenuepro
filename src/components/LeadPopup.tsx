@@ -40,12 +40,21 @@ export function LeadCTAButton({
   children: React.ReactNode;
   className?: string;
   serviceType?: string;
-  /** Collect name/email/phone, then show the Calendly scheduler. */
+  /** If true, opens Calendly directly in new tab. */
   bookCall?: boolean;
 }) {
   const { common } = useLocale();
   const t = common.lead;
   const [isOpen, setIsOpen] = useState(false);
+  
+  // For bookCall, open Calendly directly in new tab
+  if (bookCall) {
+    return (
+      <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className={className}>
+        {children}
+      </a>
+    );
+  }
   const [mounted, setMounted] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
