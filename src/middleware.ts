@@ -28,6 +28,7 @@ const publicRoutes = [
   "/sign-up",
   "/api/auth",
   "/api/webhooks",
+  "/api/v1/pixel-config",
 ];
 
 // Dashboard routes that need auth
