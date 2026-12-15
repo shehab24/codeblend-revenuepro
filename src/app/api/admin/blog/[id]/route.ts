@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyAdminApiKey, unauthorized, badRequest, success } from "../auth";
+import { verifyAdminApiKey, unauthorized, badRequest, success } from "../../auth";
 
 // PUT /api/admin/blog/[id] - Update a blog post
 // DELETE /api/admin/blog/[id] - Delete a blog post
