@@ -29,6 +29,8 @@ const publicRoutes = [
   "/api/auth",
   "/api/webhooks",
   "/api/v1/pixel-config",
+  "/api/v1/codepay",
+  "/api/v1/payments",
 ];
 
 // Dashboard routes that need auth
