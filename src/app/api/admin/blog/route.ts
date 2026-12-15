@@ -4,6 +4,7 @@ import { verifyAdminApiKey, unauthorized, badRequest, success } from "../auth";
 
 // GET /api/admin/blog - List all blog posts
 // POST /api/admin/blog - Create a new blog post
+// DELETE /api/admin/blog?id=xxx - Delete a blog post
 export async function GET(request: NextRequest) {
   if (!await verifyAdminApiKey(request)) {
     return unauthorized();
@@ -91,6 +92,27 @@ export async function POST(request: NextRequest) {
     return success(post);
   } catch (error: any) {
     console.error("Error creating blog post:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  if (!await verifyAdminApiKey(request)) {
+    return unauthorized();
+  }
+
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get("id");
+
+  if (!id) {
+    return badRequest("id query parameter is required");
+  }
+
+  try {
+    await prisma.blogPost.delete({ where: { id } });
+    return success({ deleted: true, id });
+  } catch (error: any) {
+    console.error("Error deleting blog post:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
