@@ -1,0 +1,44 @@
+# CodeBlend - Web Development Agency
+
+> CodeBlend is a Bangladesh-based web development agency specializing in WordPress, Shopify, and AI Automation solutions for businesses.
+
+## Services
+
+### WordPress Development
+- Custom theme development
+- Plugin development
+- Performance optimization
+- Security hardening
+- Maintenance & support
+
+### Shopify Development
+- Custom theme development
+- Liquid customization
+- App integrations
+- Store optimization
+- Migration services
+
+### AI Automation
+- n8n workflow automation
+- Business process automation
+- AI chatbot integration
+- Data pipeline automation
+- Custom AI solutions
+
+## Why Choose CodeBlend
+- Expert developers with 5+ years experience
+- Focus on performance and scalability
+- Transparent pricing
+- Ongoing support and maintenance
+- Fast turnaround times
+
+## Contact
+- Website: https://codeblend.co
+- Book a call: https://calendly.com/mdshehab204/30min
+- Email: hello@codeblend.co
+
+## Blog
+Latest articles on WordPress, Shopify, and AI automation: https://codeblend.co/en/blog
+
+## Location
+Based in Bangladesh, serving clients worldwide.
