@@ -9,6 +9,11 @@ import {
   CreditCardIcon,
   MagnifyingGlassIcon,
   ShieldCheckIcon,
+  ExclamationTriangleIcon,
+  ClockIcon,
+  CurrencyDollarIcon,
+  CheckCircleIcon,
+  QuestionMarkCircleIcon,
 } from "@heroicons/react/24/outline";
 import { checkFraudData } from "@/actions/fraudCheck";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
@@ -209,6 +214,105 @@ export function FraudCheckClient({ t }: { t: Dictionary["fraud"] }) {
             <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
+
+        {/* Why Section */}
+        {t.why && (
+          <div className="space-y-10">
+            <div className="text-center">
+              <h2 className="text-3xl font-extrabold text-slate-900">{t.why.title}</h2>
+              <p className="mt-2 text-slate-600">{t.why.subtitle}</p>
+            </div>
+            
+            {/* Stats */}
+            <div className="grid gap-4 md:grid-cols-3">
+              {t.why.stats?.map((stat, i) => (
+                <div key={i} className="rounded-2xl border border-rose-100 bg-rose-50 p-6 text-center">
+                  <div className="text-3xl font-extrabold text-rose-600">{stat.value}</div>
+                  <div className="mt-1 text-sm font-medium text-rose-700">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Problems */}
+            <div className="grid gap-4 md:grid-cols-2">
+              {t.why.problems?.map((problem, i) => (
+                <div key={i} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-6">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100">
+                    <ExclamationTriangleIcon className="h-5 w-5 text-rose-600" />
+                  </span>
+                  <div>
+                    <h3 className="font-bold text-slate-900">{problem.title}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{problem.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* How It Works */}
+        {t.howItWorks && (
+          <div className="space-y-10">
+            <div className="text-center">
+              <h2 className="text-3xl font-extrabold text-slate-900">{t.howItWorks.title}</h2>
+              <p className="mt-2 text-slate-600">{t.howItWorks.subtitle}</p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-4">
+              {t.howItWorks.steps?.map((step, i) => (
+                <div key={i} className="relative rounded-2xl border border-slate-200 bg-white p-6 text-center">
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-600">
+                    {n(i + 1)}
+                  </div>
+                  <h3 className="font-bold text-slate-900">{step.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{step.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-center text-sm text-slate-500">{t.howItWorks.couriers}</p>
+          </div>
+        )}
+
+        {/* Benefits */}
+        {t.benefits && (
+          <div className="space-y-10">
+            <div className="text-center">
+              <h2 className="text-3xl font-extrabold text-slate-900">{t.benefits.title}</h2>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-4">
+              {t.benefits.items?.map((item, i) => (
+                <div key={i} className="rounded-2xl border border-emerald-100 bg-emerald-50 p-6 text-center">
+                  <CheckCircleIcon className="mx-auto h-8 w-8 text-emerald-600" />
+                  <h3 className="mt-3 font-bold text-slate-900">{item.title}</h3>
+                  <p className="mt-1 text-sm text-slate-600">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* FAQ */}
+        {t.faq && (
+          <div className="space-y-8">
+            <div className="text-center">
+              <h2 className="text-3xl font-extrabold text-slate-900">{t.faq.title}</h2>
+            </div>
+
+            <div className="mx-auto max-w-3xl divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+              {t.faq.items?.map((item, i) => (
+                <details key={i} className="group p-6">
+                  <summary className="flex cursor-pointer items-center justify-between font-bold text-slate-900">
+                    {item.q}
+                    <QuestionMarkCircleIcon className="h-5 w-5 text-slate-400 group-open:text-emerald-500" />
+                  </summary>
+                  <p className="mt-3 text-sm text-slate-600">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div>
           <div className="mb-10 text-center">

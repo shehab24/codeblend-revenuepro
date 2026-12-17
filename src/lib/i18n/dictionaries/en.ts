@@ -1060,6 +1060,102 @@ export const en = {
         { title: "Expense Tracker", desc: "Automatic cashflow ledger from your MFS SMS.", cta: "Learn more" },
       ],
     },
+    why: {
+      title: "Why is courier fraud a problem?",
+      subtitle: "In Bangladesh e-commerce, Cash on Delivery (COD) order cancellations are a major issue.",
+      stats: [
+        { value: "30-40%", label: "COD orders get cancelled" },
+        { value: "৳150-300", label: "Average loss per cancellation" },
+        { value: "80%", label: "Cancellations are from repeat offenders" },
+      ],
+      problems: [
+        {
+          title: "Courier charges wasted",
+          desc: "When an order is cancelled after shipping, the courier charge is lost. Each return means ৳100-200 direct loss."
+        },
+        {
+          title: "Packaging & time wasted",
+          desc: "Packaging costs, staff time, inventory blocked — hidden costs add up significantly."
+        },
+        {
+          title: "Product damage",
+          desc: "Returned products often come back damaged and cannot be resold."
+        },
+        {
+          title: "Cashflow problems",
+          desc: "Money stays blocked while products are in transit. Cancellations delay returns even more."
+        },
+      ],
+    },
+    howItWorks: {
+      title: "How does fraud check work?",
+      subtitle: "Our tool checks delivery data from 6 major courier companies at once.",
+      steps: [
+        {
+          title: "Enter number",
+          desc: "Input the buyer's mobile number — any Bangladeshi number."
+        },
+        {
+          title: "Auto scan",
+          desc: "System checks Steadfast, Pathao, RedX, PaperFly, CarryBee and ParcelDex."
+        },
+        {
+          title: "View report",
+          desc: "Total orders, deliveries, cancellations and success rate — all in one place."
+        },
+        {
+          title: "Decide",
+          desc: "If success rate is low, take advance payment or cancel the order."
+        },
+      ],
+      couriers: "Supported couriers: Steadfast, Pathao, RedX, PaperFly, CarryBee, ParcelDex"
+    },
+    benefits: {
+      title: "Benefits of using fraud check",
+      items: [
+        {
+          title: "Reduce losses",
+          desc: "Identify risky buyers before shipping."
+        },
+        {
+          title: "Save time",
+          desc: "Don't waste time processing fake orders."
+        },
+        {
+          title: "Improve cashflow",
+          desc: "Ship only to good buyers, get paid faster."
+        },
+        {
+          title: "100% Free",
+          desc: "This tool is completely free, no limits."
+        },
+      ],
+    },
+    faq: {
+      title: "Frequently Asked Questions",
+      items: [
+        {
+          q: "Is this tool free?",
+          a: "Yes, completely free. You can check any number as many times as you want."
+        },
+        {
+          q: "Where does the data come from?",
+          a: "We use public delivery data from Steadfast, Pathao, RedX, PaperFly, CarryBee and ParcelDex."
+        },
+        {
+          q: "What success rate is good?",
+          a: "Generally 70%+ is good. Below 50% is risky — take advance payment."
+        },
+        {
+          q: "What if a new buyer has no data?",
+          a: "No data means they're a new customer. Use OTP verification or partial payment."
+        },
+        {
+          q: "Can I check automatically?",
+          a: "Yes! RevenuePro plugin runs auto fraud check on every WooCommerce order."
+        },
+      ],
+    },
   },
 };
 
