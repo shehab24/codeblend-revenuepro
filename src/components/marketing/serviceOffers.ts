@@ -171,6 +171,23 @@ const en: ServicePricing = {
       custom: true,
       pillars: ["ai"],
     },
+    {
+      id: "email-setup",
+      name: "Professional Email Setup",
+      price: "$49",
+      unit: "one-time",
+      turnaround: "1–2 days",
+      desc: "Custom business email that actually reaches inboxes. No more order emails going to spam.",
+      features: [
+        "Business email (info@, support@, etc.)",
+        "SPF, DKIM & DMARC configured",
+        "Works with WordPress, WooCommerce & apps",
+        "Spam-free delivery guaranteed",
+      ],
+      badge: "Add-on",
+      lead: "Professional Email Setup",
+      pillars: ["wordpress", "shopify"],
+    },
   ],
 };
 
@@ -270,6 +287,23 @@ const bn: ServicePricing = {
       lead: "Next.js / Mobile App",
       custom: true,
       pillars: ["ai"],
+    },
+    {
+      id: "email-setup",
+      name: "প্রফেশনাল ইমেইল সেটআপ",
+      price: "৳৫,০০০",
+      unit: "এককালীন",
+      turnaround: "১–২ দিন",
+      desc: "আপনার ডোমেইনে বিজনেস ইমেইল যা স্প্যামে যায় না। অর্ডার নোটিফিকেশন সবসময় ইনবক্সে পৌঁছাবে।",
+      features: [
+        "বিজনেস ইমেইল (info@, support@ ইত্যাদি)",
+        "SPF, DKIM ও DMARC কনফিগার",
+        "WordPress, WooCommerce ও অ্যাপে কাজ করে",
+        "স্প্যাম-ফ্রি ডেলিভারি গ্যারান্টি",
+      ],
+      badge: "অ্যাড-অন",
+      lead: "Professional Email Setup",
+      pillars: ["wordpress", "shopify"],
     },
   ],
 };
